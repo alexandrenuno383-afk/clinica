@@ -40,6 +40,10 @@ def test_seed_pode_correr_duas_vezes_sem_duplicar():
     assert Pagamento.objects.filter(estado=Pagamento.Estado.PENDENTE).exists()
     assert Pagamento.objects.filter(estado=Pagamento.Estado.PAGO).exists()
     assert RegistoClinico.objects.exists()
+    assert Animal.objects.filter(arquivado=True).count() == 1
+    # Os 3 clientes têm consultas (o enunciado pede ≥ 3 donos com objetos em vários estados)
+    for cliente in ("cliente.maria", "cliente.joao", "cliente.sofia"):
+        assert Consulta.objects.filter(animal__dono__username=cliente).exists(), cliente
     for username in (
         "gestor",
         "vet.ana",
