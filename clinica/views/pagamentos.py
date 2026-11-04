@@ -43,6 +43,7 @@ class PagamentoViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated, PagamentoPermission]
     serializer_class = PagamentoSerializer
     filterset_class = PagamentoFilter
+    search_fields = ["referencia", "consulta__animal__nome"]
     ordering_fields = ["criado_em", "valor", "estado"]
     ordering = ["-criado_em", "-id"]
 
