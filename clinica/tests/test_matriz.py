@@ -9,7 +9,12 @@ dicionário `actors` e devolve o URL (ex.: o detalhe de um objeto de outro clien
 
 import pytest
 
-from clinica.factories import AnimalFactory, ConsultaFactory, RegistoClinicoFactory
+from clinica.factories import (
+    AnimalFactory,
+    ConsultaFactory,
+    RegistoClinicoFactory,
+    ServicoFactory,
+)
 
 PAPEIS = ["anon", "cliente", "veterinario", "gestor"]
 
@@ -73,6 +78,17 @@ def _animal_do_cliente(actors):
     return f"/api/v1/animais/{animal.pk}/"
 
 
+def _veterinario_da_lista(actors):
+    """/veterinarios/{do ator}/"""
+    return f"/api/v1/veterinarios/{actors['veterinario'].veterinario.pk}/"
+
+
+def _servico_inativo(actors):
+    """/servicos/{inativo}/"""
+    servico = ServicoFactory(ativo=False)
+    return f"/api/v1/servicos/{servico.pk}/"
+
+
 MATRIZ = [
     # --- Comum (Bloco 0) ---
     _linha("get", "/api/v1/", 401, 200, 200, 200),
@@ -104,6 +120,14 @@ MATRIZ = [
     _linha("get", _animal_do_outro_cliente, 401, 404, 404, 200),
     _linha("get", _animal_da_consulta_do_veterinario, 401, 200, 200, 200),
     _linha("delete", _animal_do_cliente, 401, 204, 403, 204),
+    # --- Nuno: veterinários e serviços (N2) ---
+    _linha("get", "/api/v1/veterinarios/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/veterinarios/", 401, 403, 403, 400, corpo={}),
+    _linha("get", _veterinario_da_lista, 401, 200, 200, 200),
+    _linha("delete", _veterinario_da_lista, 401, 405, 405, 405),
+    _linha("get", "/api/v1/servicos/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/servicos/", 401, 403, 403, 400, corpo={}),
+    _linha("get", _servico_inativo, 401, 404, 404, 200),
 ]
 
 

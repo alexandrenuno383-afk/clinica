@@ -830,6 +830,180 @@ paths:
           description: No response body
         '409':
           description: A consulta não está realizada.
+  /api/v1/servicos/:
+    get:
+      operationId: v1_servicos_list
+      parameters:
+      - in: query
+        name: ativo
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedServicoList'
+          description: ''
+    post:
+      operationId: v1_servicos_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Servico'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Servico'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Servico'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servico'
+          description: ''
+  /api/v1/servicos/{id}/:
+    get:
+      operationId: v1_servicos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this serviço.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servico'
+          description: ''
+    put:
+      operationId: v1_servicos_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this serviço.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Servico'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Servico'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Servico'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servico'
+          description: ''
+    patch:
+      operationId: v1_servicos_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this serviço.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedServico'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedServico'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedServico'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servico'
+          description: ''
+    delete:
+      operationId: v1_servicos_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this serviço.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '403':
+          description: No response body
+        '404':
+          description: No response body
+        '409':
+          description: O serviço já foi usado numa linha de consulta.
   /api/v1/utilizadores/:
     get:
       operationId: v1_utilizadores_list
@@ -932,6 +1106,170 @@ paths:
           description: ''
         '409':
           description: Já desativado, ou o gestor a desativar-se.
+  /api/v1/veterinarios/:
+    get:
+      operationId: v1_veterinarios_list
+      parameters:
+      - in: query
+        name: ativo
+        schema:
+          type: boolean
+      - in: query
+        name: especialidade
+        schema:
+          type: string
+          enum:
+          - cardiologia
+          - cirurgia
+          - dermatologia
+          - exoticos
+          - geral
+        description: |-
+          * `geral` - Clínica geral
+          * `cirurgia` - Cirurgia
+          * `dermatologia` - Dermatologia
+          * `cardiologia` - Cardiologia
+          * `exoticos` - Animais exóticos
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVeterinarioList'
+          description: ''
+    post:
+      operationId: v1_veterinarios_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VeterinarioCriar'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VeterinarioCriar'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VeterinarioCriar'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Veterinario'
+          description: ''
+        '400':
+          description: No response body
+        '403':
+          description: No response body
+        '409':
+          description: Já existe uma conta ou cédula com estes dados.
+  /api/v1/veterinarios/{id}/:
+    get:
+      operationId: v1_veterinarios_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this veterinario.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Veterinario'
+          description: ''
+    patch:
+      operationId: v1_veterinarios_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this veterinario.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVeterinario'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVeterinario'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVeterinario'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Veterinario'
+          description: ''
+  /api/v1/veterinarios/{id}/desativar/:
+    post:
+      operationId: v1_veterinarios_desativar_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this veterinario.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Veterinario'
+          description: ''
+        '403':
+          description: No response body
 components:
   schemas:
     Animal:
@@ -1062,6 +1400,20 @@ components:
       - inicio
       - linhas
       - veterinario
+    EspecialidadeEnum:
+      enum:
+      - geral
+      - cirurgia
+      - dermatologia
+      - cardiologia
+      - exoticos
+      type: string
+      description: |-
+        * `geral` - Clínica geral
+        * `cirurgia` - Cirurgia
+        * `dermatologia` - Dermatologia
+        * `cardiologia` - Cardiologia
+        * `exoticos` - Animais exóticos
     EspecieEnum:
       enum:
       - cao
@@ -1275,6 +1627,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RegistoClinico'
+    PaginatedServicoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Servico'
     PaginatedUtilizadorList:
       type: object
       required:
@@ -1298,6 +1673,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Utilizador'
+    PaginatedVeterinarioList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Veterinario'
     PatchedAnimal:
       type: object
       properties:
@@ -1411,6 +1809,57 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedServico:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        codigo:
+          type: string
+          maxLength: 20
+        nome:
+          type: string
+          maxLength: 120
+        preco:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        duracao_min:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        ativo:
+          type: boolean
+    PatchedVeterinario:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 120
+        especialidade:
+          allOf:
+          - $ref: '#/components/schemas/EspecialidadeEnum'
+          readOnly: true
+        cedula:
+          type: string
+          maxLength: 20
+        telefone:
+          type: string
+          maxLength: 20
+        ativo:
+          type: boolean
+          readOnly: true
     Registo:
       type: object
       description: 'POST /auth/registo/: cria uma conta de cliente (sem grupos).'
@@ -1491,6 +1940,33 @@ components:
       - id
       - peso_kg
       - tratamento
+    Servico:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        codigo:
+          type: string
+          maxLength: 20
+        nome:
+          type: string
+          maxLength: 120
+        preco:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        duracao_min:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        ativo:
+          type: boolean
+      required:
+      - codigo
+      - id
+      - nome
+      - preco
     TokenBlacklist:
       type: object
       properties:
@@ -1570,6 +2046,75 @@ components:
       - is_active
       - nome
       - papel
+      - username
+    Veterinario:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 120
+        especialidade:
+          allOf:
+          - $ref: '#/components/schemas/EspecialidadeEnum'
+          readOnly: true
+        cedula:
+          type: string
+          maxLength: 20
+        telefone:
+          type: string
+          maxLength: 20
+        ativo:
+          type: boolean
+          readOnly: true
+      required:
+      - ativo
+      - cedula
+      - email
+      - especialidade
+      - id
+      - nome
+      - username
+    VeterinarioCriar:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          minLength: 12
+        nome:
+          type: string
+          maxLength: 120
+        especialidade:
+          $ref: '#/components/schemas/EspecialidadeEnum'
+        cedula:
+          type: string
+          maxLength: 20
+        telefone:
+          type: string
+          default: ''
+          maxLength: 20
+      required:
+      - cedula
+      - email
+      - especialidade
+      - nome
+      - password
       - username
   securitySchemes:
     cookieAuth:
