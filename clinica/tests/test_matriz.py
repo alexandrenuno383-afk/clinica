@@ -54,6 +54,25 @@ def _registo_do_cliente(actors):
     return f"/api/v1/registos-clinicos/{RegistoClinicoFactory(consulta=consulta).pk}/"
 
 
+def _animal_do_outro_cliente(actors):
+    """/animais/{do outro cliente}/"""
+    animal = AnimalFactory(dono=actors["outro_cliente"])
+    return f"/api/v1/animais/{animal.pk}/"
+
+
+def _animal_da_consulta_do_veterinario(actors):
+    """/animais/{das consultas do veterinario}/"""
+    animal = AnimalFactory(dono=actors["cliente"])
+    ConsultaFactory(animal=animal, veterinario=actors["veterinario"].veterinario)
+    return f"/api/v1/animais/{animal.pk}/"
+
+
+def _animal_do_cliente(actors):
+    """/animais/{do cliente}/"""
+    animal = AnimalFactory(dono=actors["cliente"])
+    return f"/api/v1/animais/{animal.pk}/"
+
+
 MATRIZ = [
     # --- Comum (Bloco 0) ---
     _linha("get", "/api/v1/", 401, 200, 200, 200),
@@ -80,6 +99,11 @@ MATRIZ = [
     _linha("patch", _registo_do_cliente, 401, 403, 200, 403, corpo={"tratamento": "Repouso"}),
     _linha("delete", _registo_do_cliente, 401, 405, 405, 405),
     # --- Nuno (N1, N2, N3) ---
+    _linha("get", "/api/v1/animais/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/animais/", 401, 400, 403, 400, corpo={}),
+    _linha("get", _animal_do_outro_cliente, 401, 404, 404, 200),
+    _linha("get", _animal_da_consulta_do_veterinario, 401, 200, 200, 200),
+    _linha("delete", _animal_do_cliente, 401, 204, 403, 204),
 ]
 
 
