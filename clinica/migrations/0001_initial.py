@@ -33,6 +33,22 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
+            name='Consulta',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('inicio', models.DateTimeField()),
+                ('motivo', models.CharField(blank=True, max_length=255)),
+                ('estado', models.CharField(choices=[('marcada', 'Marcada'), ('realizada', 'Realizada'), ('cancelada', 'Cancelada')], default='marcada', max_length=10)),
+                ('criado_em', models.DateTimeField(auto_now_add=True)),
+                ('atualizado_em', models.DateTimeField(auto_now=True)),
+                ('animal', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='consultas', to='clinica.animal')),
+                ('criada_por', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='consultas_criadas', to=settings.AUTH_USER_MODEL)),
+            ],
+            options={
+                'ordering': ['inicio', 'id'],
+            },
+        ),
+        migrations.CreateModel(
             name='Servico',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
@@ -46,6 +62,21 @@ class Migration(migrations.Migration):
                 'verbose_name': 'serviço',
                 'ordering': ['nome'],
                 'constraints': [models.CheckConstraint(condition=models.Q(('preco__gte', 0)), name='ck_servico_preco_nao_negativo'), models.CheckConstraint(condition=models.Q(('duracao_min__gt', 0)), name='ck_servico_duracao_gt_0')],
+            },
+        ),
+        migrations.CreateModel(
+            name='LinhaConsulta',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('quantidade', models.PositiveSmallIntegerField(default=1)),
+                ('preco_unitario', models.DecimalField(decimal_places=2, max_digits=8)),
+                ('consulta', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='linhas', to='clinica.consulta')),
+                ('servico', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='linhas', to='clinica.servico')),
+            ],
+            options={
+                'verbose_name': 'linha de consulta',
+                'verbose_name_plural': 'linhas de consulta',
+                'ordering': ['id'],
             },
         ),
         migrations.CreateModel(
@@ -64,22 +95,10 @@ class Migration(migrations.Migration):
                 'ordering': ['nome'],
             },
         ),
-        migrations.CreateModel(
-            name='Consulta',
-            fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('inicio', models.DateTimeField()),
-                ('motivo', models.CharField(blank=True, max_length=255)),
-                ('estado', models.CharField(choices=[('marcada', 'Marcada'), ('realizada', 'Realizada'), ('cancelada', 'Cancelada')], default='marcada', max_length=10)),
-                ('criado_em', models.DateTimeField(auto_now_add=True)),
-                ('atualizado_em', models.DateTimeField(auto_now=True)),
-                ('animal', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='consultas', to='clinica.animal')),
-                ('criada_por', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='consultas_criadas', to=settings.AUTH_USER_MODEL)),
-                ('veterinario', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='consultas', to='clinica.veterinario')),
-            ],
-            options={
-                'ordering': ['inicio', 'id'],
-            },
+        migrations.AddField(
+            model_name='consulta',
+            name='veterinario',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='consultas', to='clinica.veterinario'),
         ),
         migrations.AddIndex(
             model_name='animal',
@@ -88,6 +107,18 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name='animal',
             constraint=models.CheckConstraint(condition=models.Q(('data_nascimento__lte', django.db.models.functions.datetime.Now())), name='ck_animal_nascimento_nao_futuro'),
+        ),
+        migrations.AddConstraint(
+            model_name='linhaconsulta',
+            constraint=models.UniqueConstraint(fields=('consulta', 'servico'), name='uq_linhaconsulta_consulta_servico'),
+        ),
+        migrations.AddConstraint(
+            model_name='linhaconsulta',
+            constraint=models.CheckConstraint(condition=models.Q(('quantidade__gt', 0)), name='ck_linhaconsulta_quantidade_gt_0'),
+        ),
+        migrations.AddConstraint(
+            model_name='linhaconsulta',
+            constraint=models.CheckConstraint(condition=models.Q(('preco_unitario__gte', 0)), name='ck_linhaconsulta_preco_nao_negativo'),
         ),
         migrations.AddIndex(
             model_name='consulta',

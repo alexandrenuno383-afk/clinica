@@ -141,3 +141,33 @@ class Consulta(models.Model):
 
     def __str__(self):
         return f"Consulta #{self.pk} · {self.animal} · {self.get_estado_display()}"
+
+
+class LinhaConsulta(models.Model):
+    # CASCADE: uma linha não existe sem a consulta (como um OrderItem sem Order)
+    consulta = models.ForeignKey(Consulta, on_delete=models.CASCADE, related_name="linhas")
+    # PROTECT: um serviço já faturado não se apaga, desativa-se
+    servico = models.ForeignKey(Servico, on_delete=models.PROTECT, related_name="linhas")
+    quantidade = models.PositiveSmallIntegerField(default=1)
+    # Copiado do serviço pelo servidor no momento da marcação: o preço do catálogo
+    # pode mudar depois sem alterar consultas antigas
+    preco_unitario = models.DecimalField(max_digits=8, decimal_places=2)
+
+    class Meta:
+        ordering = ["id"]
+        verbose_name = "linha de consulta"
+        verbose_name_plural = "linhas de consulta"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["consulta", "servico"], name="uq_linhaconsulta_consulta_servico"
+            ),
+            models.CheckConstraint(
+                condition=Q(quantidade__gt=0), name="ck_linhaconsulta_quantidade_gt_0"
+            ),
+            models.CheckConstraint(
+                condition=Q(preco_unitario__gte=0), name="ck_linhaconsulta_preco_nao_negativo"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.quantidade} × {self.servico}"
