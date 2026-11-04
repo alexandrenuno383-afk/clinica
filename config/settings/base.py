@@ -118,7 +118,8 @@ REST_FRAMEWORK = {
     ],
     # Fechado por omissão: cada vista que abre tem de o dizer explicitamente
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
-    "DEFAULT_THROTTLE_RATES": {"auth": "10/minute"},
+    # auth: login (força bruta); registo: criação de contas por anónimos
+    "DEFAULT_THROTTLE_RATES": {"auth": "10/minute", "registo": "10/hour"},
     # Erros no formato RFC 9457 (application/problem+json)
     "EXCEPTION_HANDLER": "core.exceptions.problem_details_handler",
 }

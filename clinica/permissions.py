@@ -28,14 +28,18 @@ def papel(user):
     if user is None or not user.is_authenticated:
         return None
     if not hasattr(user, "_papel"):
-        grupos = set(user.groups.values_list("name", flat=True))
-        if GESTORES in grupos:
-            user._papel = GESTOR
-        elif VETERINARIOS in grupos:
-            user._papel = VETERINARIO
-        else:
-            user._papel = CLIENTE
+        user._papel = papel_dos_grupos(user.groups.values_list("name", flat=True))
     return user._papel
+
+
+def papel_dos_grupos(nomes):
+    """O papel a partir dos nomes dos grupos (o gestor ganha a um veterinário)."""
+    nomes = set(nomes)
+    if GESTORES in nomes:
+        return GESTOR
+    if VETERINARIOS in nomes:
+        return VETERINARIO
+    return CLIENTE
 
 
 def limpar_papel(user):
