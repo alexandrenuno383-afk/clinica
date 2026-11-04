@@ -1,0 +1,117 @@
+"""Regras de acesso, validação e utilização dos horários semanais."""
+
+from datetime import datetime, time
+from zoneinfo import ZoneInfo
+
+from clinica.factories import AnimalFactory, HorarioFactory, ServicoFactory
+from clinica.models import Horario
+from clinica.services.horarios import veterinario_tem_horario
+
+HORARIOS = "/api/v1/horarios/"
+LISBOA = ZoneInfo("Europe/Lisbon")
+
+
+def test_lista_filtrada_por_papel(actors, as_):
+    meu = HorarioFactory(veterinario=actors["veterinario"].veterinario)
+    HorarioFactory(veterinario=actors["outro_veterinario"].veterinario, ativo=False)
+    resposta_cliente = as_(actors["cliente"]).get(HORARIOS)
+    resposta_vet = as_(actors["veterinario"]).get(HORARIOS)
+    resposta_gestor = as_(actors["gestor"]).get(HORARIOS)
+    assert resposta_cliente.data["count"] == 1
+    assert [row["id"] for row in resposta_vet.data["results"]] == [meu.pk]
+    assert resposta_gestor.data["count"] == 2
+
+
+def test_veterinario_cria_o_seu_horario(actors, as_):
+    resposta = as_(actors["veterinario"]).post(
+        HORARIOS,
+        {
+            "veterinario": actors["outro_veterinario"].veterinario.pk,
+            "dia_semana": 1,
+            "hora_inicio": "09:00",
+            "hora_fim": "12:00",
+        },
+        format="json",
+    )
+    assert resposta.status_code == 201, resposta.data
+    assert Horario.objects.get(pk=resposta.data["id"]).veterinario_id == (
+        actors["veterinario"].veterinario.pk
+    )
+
+
+def test_sobreposicao_da_400(actors, as_):
+    HorarioFactory(
+        veterinario=actors["veterinario"].veterinario,
+        dia_semana=Horario.DiaSemana.SEGUNDA,
+        hora_inicio=time(9),
+        hora_fim=time(12),
+    )
+    resposta = as_(actors["veterinario"]).post(
+        HORARIOS,
+        {"dia_semana": 0, "hora_inicio": "11:00", "hora_fim": "13:00"},
+        format="json",
+    )
+    assert resposta.status_code == 400
+    assert "hora_inicio" in resposta.data["errors"]
+
+
+def test_veterinario_nao_edita_horario_de_outro(actors, as_):
+    horario = HorarioFactory(veterinario=actors["outro_veterinario"].veterinario)
+    resposta = as_(actors["veterinario"]).patch(
+        f"{HORARIOS}{horario.pk}/", {"ativo": False}, format="json"
+    )
+    assert resposta.status_code == 404
+
+
+def test_cliente_nao_pode_criar_horario(actors, as_):
+    resposta = as_(actors["cliente"]).post(
+        HORARIOS,
+        {"dia_semana": 1, "hora_inicio": "09:00", "hora_fim": "12:00"},
+        format="json",
+    )
+    assert resposta.status_code == 403
+
+
+def test_sem_horarios_ativos_aplica_so_regra_geral(actors):
+    inicio = datetime(2026, 11, 2, 10, 0, tzinfo=LISBOA)
+    assert veterinario_tem_horario(actors["veterinario"].veterinario, inicio)
+
+
+def test_horario_ativo_cobre_so_a_janela_e_o_dia_definidos(actors):
+    vet = actors["veterinario"].veterinario
+    HorarioFactory(
+        veterinario=vet,
+        dia_semana=Horario.DiaSemana.SEGUNDA,
+        hora_inicio=time(9),
+        hora_fim=time(17),
+    )
+    dentro = datetime(2026, 11, 2, 10, 0, tzinfo=LISBOA)
+    no_fim = datetime(2026, 11, 2, 17, 0, tzinfo=LISBOA)
+    outro_dia = datetime(2026, 11, 3, 10, 0, tzinfo=LISBOA)
+    assert veterinario_tem_horario(vet, dentro)
+    assert not veterinario_tem_horario(vet, no_fim)
+    assert not veterinario_tem_horario(vet, outro_dia)
+
+
+def test_marcar_fora_do_horario_ativo_da_400(actors, as_):
+    vet = actors["veterinario"].veterinario
+    HorarioFactory(
+        veterinario=vet,
+        dia_semana=Horario.DiaSemana.SEGUNDA,
+        hora_inicio=time(9),
+        hora_fim=time(12),
+    )
+    animal = AnimalFactory(dono=actors["cliente"])
+    servico = ServicoFactory()
+    resposta = as_(actors["cliente"]).post(
+        "/api/v1/consultas/",
+        {
+            "animal": animal.pk,
+            "veterinario": vet.pk,
+            "inicio": "2026-11-09T13:00:00+00:00",
+            "linhas": [{"servico": servico.pk, "quantidade": 1}],
+        },
+        format="json",
+    )
+    assert resposta.status_code == 400
+    assert "inicio" in resposta.data["errors"]

@@ -12,6 +12,7 @@ import pytest
 from clinica.factories import (
     AnimalFactory,
     ConsultaFactory,
+    HorarioFactory,
     PagamentoFactory,
     RegistoClinicoFactory,
     ServicoFactory,
@@ -100,6 +101,12 @@ def _pagamento_do_cliente(actors):
     return f"/api/v1/pagamentos/{PagamentoFactory(consulta=consulta).pk}/"
 
 
+def _horario_do_outro_veterinario(actors):
+    """/horarios/{de outro veterinario}/"""
+    horario = HorarioFactory(veterinario=actors["outro_veterinario"].veterinario)
+    return f"/api/v1/horarios/{horario.pk}/"
+
+
 MATRIZ = [
     # --- Comum (Bloco 0) ---
     _linha("get", "/api/v1/", 401, 200, 200, 200),
@@ -145,6 +152,10 @@ MATRIZ = [
     _linha("get", _pagamento_do_cliente, 401, 200, 200, 200),
     _linha("post", lambda actors: _pagamento_do_cliente(actors) + "confirmar/", 401, 403, 403, 200),
     _linha("post", lambda actors: _pagamento_do_cliente(actors) + "cancelar/", 401, 200, 403, 403),
+    # --- Nuno: horários (N5) ---
+    _linha("get", "/api/v1/horarios/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/horarios/", 401, 403, 400, 400, corpo={}),
+    _linha("patch", _horario_do_outro_veterinario, 401, 403, 404, 200, corpo={"ativo": False}),
 ]
 
 
