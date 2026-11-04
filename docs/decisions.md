@@ -36,3 +36,30 @@ EN: one line per decision — what, why, rejected alternative. Grows ficha by fi
 - **Argon2 primeiro, PBKDF2 a seguir; password mínima de 12** — os hashes antigos continuam a validar e migram no próximo login. Rejeitado: só PBKDF2.
 - **`CORS_ALLOWED_ORIGINS` lido do `.env`** — só a SPA (`http://localhost:5173` em dev). Rejeitado: `CORS_ALLOW_ALL_ORIGINS`.
 - **Pacotes por recurso (`views/`, `serializers/`, `services/`) e rotas pré-registadas em `clinica/urls.py`** — os dois membros trabalham em paralelo sem conflitos. Rejeitado: um `views.py` único.
+
+## M1 · T1 — autenticação e contas (Tiago)
+
+- **Logout = blacklist do refresh (`TokenBlacklistView`)** — o refresh deixa de renovar; o access expira sozinho em ≤ 30 min. Rejeitado: blacklist de access tokens, que obrigaria a uma query em cada pedido.
+- **Mudar a password e desativar uma conta terminam todas as sessões** (blacklist de todos os refresh do utilizador) — quem roubou um refresh perde o acesso. Rejeitado: manter as sessões abertas.
+- **Desativar, nunca apagar utilizadores (sem DELETE em `/utilizadores/`)** — têm animais, consultas e pagamentos com `PROTECT`. Rejeitado: DELETE com cascata.
+- **Desativar não mexe nos grupos** — `is_active=False` já basta para o JWT recusar o token (401) e o histórico do papel fica. Rejeitado: retirar os grupos.
+- **O registo anónimo cria sempre um cliente** e ignora `groups`, `is_staff`, etc. (não estão nos `fields`) — ninguém se autopromove. Rejeitado: escolher o papel no registo.
+- **`/me/` só aceita GET e PATCH de `nome` e `email`; `papel` e `groups` são só de leitura** — o papel só muda no admin, por um gestor. Rejeitado: PUT, que obrigaria a mandar todos os campos.
+- **`nome` é `first_name` + `last_name`, partido no primeiro espaço** — a API mostra um campo e o `User` do Django fica intacto. Rejeitado: um campo `nome` novo no `User`.
+- **E-mail único sem distinguir maiúsculas, verificado no serializer** — evita duas contas para a mesma pessoa. Rejeitado: `unique=True` no modelo, que obrigaria a uma migração no `User` do esqueleto.
+- **Throttling: `auth` 10/min no login e `registo` 10/hora** — contra força bruta e criação de contas em massa. Rejeitado: o mesmo scope para os dois, que partilharia o contador.
+- **Um gestor não se desativa a si próprio (409)** — evita ficar sem gestores. Rejeitado: permitir.
+- **O papel em cache no `user` é invalidado por um sinal `m2m_changed` quando os grupos mudam** — o `as_(user)` dos testes reutiliza o mesmo objeto. Rejeitado: não guardar em cache (N+1).
+
+### Matriz endpoint × papel — autenticação e contas
+
+| Endpoint | Anónimo | Cliente | Veterinário | Gestor |
+| --- | --- | --- | --- | --- |
+| `POST /auth/token/`, `/auth/token/refresh/`, `/auth/logout/` | ✔ (throttling no login) | ✔ | ✔ | ✔ |
+| `POST /auth/registo/` | ✔ cria cliente (throttling) | ✔ cria cliente | ✔ cria cliente | ✔ cria cliente |
+| `GET`/`PATCH /me/` | 401 | ✔ (nome, e-mail) | ✔ | ✔ |
+| `PUT /me/` | 401 | 405 | 405 | 405 |
+| `POST /me/password/` | 401 | ✔ (pede a atual) | ✔ | ✔ |
+| `GET /utilizadores/`, `/utilizadores/{id}/` | 401 | 403 | 403 | ✔ |
+| `POST /utilizadores/{id}/desativar/` | 401 | 403 | 403 | ✔ (409 se repetido ou o próprio) |
+| `DELETE /utilizadores/{id}/` | 401 | 403 | 403 | 405 |
