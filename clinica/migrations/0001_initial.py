@@ -49,6 +49,23 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
+            name='Pagamento',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('valor', models.DecimalField(decimal_places=2, max_digits=10)),
+                ('metodo', models.CharField(choices=[('multibanco', 'Multibanco'), ('mbway', 'MB WAY'), ('cartao', 'Cartão'), ('numerario', 'Numerário')], default='multibanco', max_length=10)),
+                ('estado', models.CharField(choices=[('pendente', 'Pendente'), ('pago', 'Pago'), ('cancelado', 'Cancelado')], default='pendente', max_length=10)),
+                ('referencia', models.CharField(max_length=40, unique=True)),
+                ('criado_em', models.DateTimeField(auto_now_add=True)),
+                ('pago_em', models.DateTimeField(blank=True, null=True)),
+                ('confirmado_por', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='pagamentos_confirmados', to=settings.AUTH_USER_MODEL)),
+                ('consulta', models.OneToOneField(on_delete=django.db.models.deletion.PROTECT, related_name='pagamento', to='clinica.consulta')),
+            ],
+            options={
+                'ordering': ['-criado_em', '-id'],
+            },
+        ),
+        migrations.CreateModel(
             name='Servico',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
@@ -107,6 +124,18 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name='animal',
             constraint=models.CheckConstraint(condition=models.Q(('data_nascimento__lte', django.db.models.functions.datetime.Now())), name='ck_animal_nascimento_nao_futuro'),
+        ),
+        migrations.AddIndex(
+            model_name='pagamento',
+            index=models.Index(fields=['estado', 'criado_em'], name='ix_pagamento_estado_criado'),
+        ),
+        migrations.AddConstraint(
+            model_name='pagamento',
+            constraint=models.CheckConstraint(condition=models.Q(('valor__gt', 0)), name='ck_pagamento_valor_gt_0'),
+        ),
+        migrations.AddConstraint(
+            model_name='pagamento',
+            constraint=models.CheckConstraint(condition=models.Q(models.Q(('estado', 'pago'), _negated=True), ('pago_em__isnull', False), _connector='OR'), name='ck_pagamento_pago_tem_data'),
         ),
         migrations.AddConstraint(
             model_name='linhaconsulta',

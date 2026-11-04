@@ -171,3 +171,51 @@ class LinhaConsulta(models.Model):
 
     def __str__(self):
         return f"{self.quantidade} × {self.servico}"
+
+
+class Pagamento(models.Model):
+    class Metodo(models.TextChoices):
+        MULTIBANCO = "multibanco", "Multibanco"
+        MBWAY = "mbway", "MB WAY"
+        CARTAO = "cartao", "Cartão"
+        NUMERARIO = "numerario", "Numerário"
+
+    class Estado(models.TextChoices):
+        PENDENTE = "pendente", "Pendente"
+        PAGO = "pago", "Pago"
+        CANCELADO = "cancelado", "Cancelado"
+
+    # OneToOne: no máximo um pagamento por consulta (a BD impede o segundo).
+    # PROTECT: um pagamento é registo contabilístico, a consulta não se apaga por baixo dele
+    consulta = models.OneToOneField(Consulta, on_delete=models.PROTECT, related_name="pagamento")
+    # Calculado no servidor a partir das linhas; nunca vem do cliente
+    valor = models.DecimalField(max_digits=10, decimal_places=2)
+    metodo = models.CharField(max_length=10, choices=Metodo, default=Metodo.MULTIBANCO)
+    estado = models.CharField(max_length=10, choices=Estado, default=Estado.PENDENTE)
+    referencia = models.CharField(max_length=40, unique=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    pago_em = models.DateTimeField(null=True, blank=True)
+    confirmado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="pagamentos_confirmados",
+    )
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]
+        constraints = [
+            models.CheckConstraint(condition=Q(valor__gt=0), name="ck_pagamento_valor_gt_0"),
+            # Um pagamento "pago" tem sempre data de pagamento
+            models.CheckConstraint(
+                condition=~Q(estado="pago") | Q(pago_em__isnull=False),
+                name="ck_pagamento_pago_tem_data",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["estado", "criado_em"], name="ix_pagamento_estado_criado"),
+        ]
+
+    def __str__(self):
+        return f"{self.referencia} · {self.valor} € · {self.get_estado_display()}"
