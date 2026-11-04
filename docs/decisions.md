@@ -104,3 +104,27 @@ EN: one line per decision — what, why, rejected alternative. Grows ficha by fi
 - **`check --deploy --fail-level WARNING` com `config.settings.prod` no CI, com uma chave aleatória longa** — um aviso de segurança de produção parte o CI. Rejeitado: correr só localmente, ou uma chave curta, que dá sempre o W009.
 - **Um teste percorre todos os serializers e falha se um campo sensível for escrevível** (estado, dinheiro calculado, auditoria, papel e flags do `User`) — um serializer novo fica coberto sem mexer no teste. Rejeitado: rever à mão serializer a serializer.
 - **HSTS de 30 dias com subdomínios e preload, SSL redirect, cookies `Secure`** — tudo no `prod.py`; em dev não, porque o `runserver` não tem HTTPS. Rejeitado: as mesmas settings em todos os ambientes.
+
+## M1 · T4 — registos clínicos, o recurso extra do Tiago
+
+Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
+
+- **`RegistoClinico` com FK para a consulta (não `OneToOne`)** — uma consulta pode ter mais de um registo (por exemplo, um adendo depois de análises). Rejeitado: `OneToOne`, que obrigaria a reescrever o registo.
+- **`PROTECT` na consulta e no autor, e sem DELETE (405)** — é histórico clínico; corrige-se por PATCH. Rejeitado: permitir apagar.
+- **Só se escreve em consultas `realizada` (senão 409), com a consulta bloqueada (`select_for_update`)** — não há diagnóstico de uma consulta que não aconteceu. Rejeitado: 400, porque o problema é o estado e não os dados.
+- **O autor vem do token (`user.veterinario`) e é só de leitura** — ninguém assina por outro veterinário. Rejeitado: `autor` no corpo.
+- **O veterinário só escolhe as suas consultas (queryset do campo `consulta`)** — a consulta de outro veterinário dá 400 "não existe", sem confirmar que existe. Rejeitado: 403.
+- **Um registo não muda de consulta (`consulta` só de leitura no PATCH)** — evita mover uma ficha para outro animal. Rejeitado: permitir.
+- **O gestor lê todos mas não escreve (403)** — a ficha clínica é um ato médico. Rejeitado: o gestor escrever "em nome" do veterinário.
+- **Índice nomeado `ix_registo_consulta` com `db_index=False` na FK** — um só índice em `consulta_id`, em vez de dois iguais. Rejeitado: deixar o índice automático da FK e acrescentar outro.
+- **`CheckConstraint` `peso_kg > 0`, e `min_value` no serializer** — a BD garante a regra e a API dá o erro no campo. Rejeitado: só uma das duas camadas.
+- **Lista e detalhe com `select_related` (2 queries por página, sem prefetch)** — simples e determinístico. Rejeitado: aninhar a consulta inteira no registo.
+
+### Matriz endpoint × papel — registos clínicos
+
+| Endpoint | Anónimo | Cliente | Veterinário | Gestor |
+| --- | --- | --- | --- | --- |
+| `GET /registos-clinicos/`, `/registos-clinicos/{id}/` | 401 | os dos seus animais (alheios 404) | os das suas consultas (outros 404) | todos |
+| `POST /registos-clinicos/` | 401 | 403 | ✔ nas suas consultas realizadas (senão 409) | 403 |
+| `PATCH /registos-clinicos/{id}/` | 401 | 403 | ✔ os das suas consultas (outros 404) | 403 |
+| `PUT` ou `DELETE /registos-clinicos/{id}/` | 401 | 405 | 405 | 405 |
