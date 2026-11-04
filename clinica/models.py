@@ -96,3 +96,48 @@ class Servico(models.Model):
 
     def __str__(self):
         return f"{self.codigo} · {self.nome}"
+
+
+class Consulta(models.Model):
+    class Estado(models.TextChoices):
+        MARCADA = "marcada", "Marcada"
+        REALIZADA = "realizada", "Realizada"
+        CANCELADA = "cancelada", "Cancelada"
+
+    # PROTECT nos dois: uma consulta é histórico clínico e de faturação, não desaparece
+    animal = models.ForeignKey(Animal, on_delete=models.PROTECT, related_name="consultas")
+    veterinario = models.ForeignKey(Veterinario, on_delete=models.PROTECT, related_name="consultas")
+    inicio = models.DateTimeField()
+    motivo = models.CharField(max_length=255, blank=True)
+    # O estado só muda pelas ações (realizar, cancelar), nunca por PATCH
+    estado = models.CharField(max_length=10, choices=Estado, default=Estado.MARCADA)
+    # SET_NULL: saber quem marcou é útil, mas não deve impedir nada de ser apagado
+    criada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="consultas_criadas",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["inicio", "id"]
+        constraints = [
+            # Parcial: um veterinário não tem duas consultas ativas à mesma hora, mas uma
+            # cancelada liberta o horário. É a base de dados que o garante, mesmo com
+            # dois pedidos em simultâneo (o serviço traduz o IntegrityError em 409).
+            models.UniqueConstraint(
+                fields=["veterinario", "inicio"],
+                condition=~Q(estado="cancelada"),
+                name="uq_consulta_veterinario_inicio_ativa",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["veterinario", "inicio"], name="ix_consulta_vet_inicio"),
+            models.Index(fields=["animal", "estado"], name="ix_consulta_animal_estado"),
+        ]
+
+    def __str__(self):
+        return f"Consulta #{self.pk} · {self.animal} · {self.get_estado_display()}"

@@ -16,6 +16,23 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
+            name='Animal',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('nome', models.CharField(max_length=80)),
+                ('especie', models.CharField(choices=[('cao', 'Cão'), ('gato', 'Gato'), ('ave', 'Ave'), ('roedor', 'Roedor'), ('reptil', 'Réptil'), ('outro', 'Outro')], max_length=10)),
+                ('raca', models.CharField(blank=True, max_length=80)),
+                ('data_nascimento', models.DateField(blank=True, null=True)),
+                ('arquivado', models.BooleanField(default=False)),
+                ('criado_em', models.DateTimeField(auto_now_add=True)),
+                ('dono', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='animais', to=settings.AUTH_USER_MODEL)),
+            ],
+            options={
+                'verbose_name_plural': 'animais',
+                'ordering': ['nome', 'id'],
+            },
+        ),
+        migrations.CreateModel(
             name='Servico',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
@@ -48,22 +65,40 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
-            name='Animal',
+            name='Consulta',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('nome', models.CharField(max_length=80)),
-                ('especie', models.CharField(choices=[('cao', 'Cão'), ('gato', 'Gato'), ('ave', 'Ave'), ('roedor', 'Roedor'), ('reptil', 'Réptil'), ('outro', 'Outro')], max_length=10)),
-                ('raca', models.CharField(blank=True, max_length=80)),
-                ('data_nascimento', models.DateField(blank=True, null=True)),
-                ('arquivado', models.BooleanField(default=False)),
+                ('inicio', models.DateTimeField()),
+                ('motivo', models.CharField(blank=True, max_length=255)),
+                ('estado', models.CharField(choices=[('marcada', 'Marcada'), ('realizada', 'Realizada'), ('cancelada', 'Cancelada')], default='marcada', max_length=10)),
                 ('criado_em', models.DateTimeField(auto_now_add=True)),
-                ('dono', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='animais', to=settings.AUTH_USER_MODEL)),
+                ('atualizado_em', models.DateTimeField(auto_now=True)),
+                ('animal', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='consultas', to='clinica.animal')),
+                ('criada_por', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='consultas_criadas', to=settings.AUTH_USER_MODEL)),
+                ('veterinario', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='consultas', to='clinica.veterinario')),
             ],
             options={
-                'verbose_name_plural': 'animais',
-                'ordering': ['nome', 'id'],
-                'indexes': [models.Index(fields=['dono', 'arquivado'], name='ix_animal_dono_arquivado')],
-                'constraints': [models.CheckConstraint(condition=models.Q(('data_nascimento__lte', django.db.models.functions.datetime.Now())), name='ck_animal_nascimento_nao_futuro')],
+                'ordering': ['inicio', 'id'],
             },
+        ),
+        migrations.AddIndex(
+            model_name='animal',
+            index=models.Index(fields=['dono', 'arquivado'], name='ix_animal_dono_arquivado'),
+        ),
+        migrations.AddConstraint(
+            model_name='animal',
+            constraint=models.CheckConstraint(condition=models.Q(('data_nascimento__lte', django.db.models.functions.datetime.Now())), name='ck_animal_nascimento_nao_futuro'),
+        ),
+        migrations.AddIndex(
+            model_name='consulta',
+            index=models.Index(fields=['veterinario', 'inicio'], name='ix_consulta_vet_inicio'),
+        ),
+        migrations.AddIndex(
+            model_name='consulta',
+            index=models.Index(fields=['animal', 'estado'], name='ix_consulta_animal_estado'),
+        ),
+        migrations.AddConstraint(
+            model_name='consulta',
+            constraint=models.UniqueConstraint(condition=models.Q(('estado', 'cancelada'), _negated=True), fields=('veterinario', 'inicio'), name='uq_consulta_veterinario_inicio_ativa'),
         ),
     ]
