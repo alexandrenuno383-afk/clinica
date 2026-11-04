@@ -9,18 +9,42 @@ dicionário `actors` e devolve o URL (ex.: o detalhe de um objeto de outro clien
 
 import pytest
 
+from clinica.factories import AnimalFactory, ConsultaFactory
+
 PAPEIS = ["anon", "cliente", "veterinario", "gestor"]
 
 
 def _linha(metodo, url, anon, cliente, veterinario, gestor, corpo=None):
     esperado = dict(zip(PAPEIS, [anon, cliente, veterinario, gestor], strict=True))
-    return pytest.param(metodo, url, esperado, corpo, id=f"{metodo.upper()} {url}")
+    # Num url-função, o id do teste é o docstring da função (ex.: "/utilizadores/{cliente}/")
+    nome = url.__doc__ if callable(url) else url
+    return pytest.param(metodo, url, esperado, corpo, id=f"{metodo.upper()} {nome}")
+
+
+def _consulta_do_cliente(actors):
+    """/consultas/{do cliente, com o veterinario}/"""
+    consulta = ConsultaFactory(
+        animal=AnimalFactory(dono=actors["cliente"]), veterinario=actors["veterinario"].veterinario
+    )
+    return f"/api/v1/consultas/{consulta.pk}/"
+
+
+def _realizar_consulta_do_cliente(actors):
+    """/consultas/{do cliente, com o veterinario}/realizar/"""
+    return _consulta_do_cliente(actors) + "realizar/"
 
 
 MATRIZ = [
     # --- Comum (Bloco 0) ---
     _linha("get", "/api/v1/", 401, 200, 200, 200),
-    # --- Tiago (T1, T2) ---
+    # --- Tiago: consultas (T2) ---
+    _linha("get", "/api/v1/consultas/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/consultas/", 401, 400, 403, 400, corpo={}),
+    _linha("get", _consulta_do_cliente, 401, 200, 200, 200),
+    _linha("delete", _consulta_do_cliente, 401, 405, 405, 405),
+    _linha("post", _realizar_consulta_do_cliente, 401, 403, 200, 200),
+    _linha("get", "/api/v1/linhas-consulta/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/linhas-consulta/", 401, 405, 405, 405, corpo={}),
     # --- Nuno (N1, N2, N3) ---
 ]
 
