@@ -9,6 +9,8 @@ dicionário `actors` e devolve o URL (ex.: o detalhe de um objeto de outro clien
 
 import pytest
 
+from clinica.factories import AnimalFactory, ConsultaFactory
+
 PAPEIS = ["anon", "cliente", "veterinario", "gestor"]
 
 
@@ -29,6 +31,19 @@ def _desativar_outro_cliente(actors):
     return f"/api/v1/utilizadores/{actors['outro_cliente'].pk}/desativar/"
 
 
+def _consulta_do_cliente(actors):
+    """/consultas/{do cliente, com o veterinario}/"""
+    consulta = ConsultaFactory(
+        animal=AnimalFactory(dono=actors["cliente"]), veterinario=actors["veterinario"].veterinario
+    )
+    return f"/api/v1/consultas/{consulta.pk}/"
+
+
+def _realizar_consulta_do_cliente(actors):
+    """/consultas/{do cliente, com o veterinario}/realizar/"""
+    return _consulta_do_cliente(actors) + "realizar/"
+
+
 MATRIZ = [
     # --- Comum (Bloco 0) ---
     _linha("get", "/api/v1/", 401, 200, 200, 200),
@@ -40,7 +55,14 @@ MATRIZ = [
     _linha("get", _utilizador_cliente, 401, 403, 403, 200),
     _linha("delete", _utilizador_cliente, 401, 403, 403, 405),
     _linha("post", _desativar_outro_cliente, 401, 403, 403, 200),
-    # --- Tiago: consultas (T2) e registos clínicos (T4) ---
+    # --- Tiago: consultas (T2) ---
+    _linha("get", "/api/v1/consultas/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/consultas/", 401, 400, 403, 400, corpo={}),
+    _linha("get", _consulta_do_cliente, 401, 200, 200, 200),
+    _linha("delete", _consulta_do_cliente, 401, 405, 405, 405),
+    _linha("post", _realizar_consulta_do_cliente, 401, 403, 200, 200),
+    _linha("get", "/api/v1/linhas-consulta/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/linhas-consulta/", 401, 405, 405, 405, corpo={}),
     # --- Nuno (N1, N2, N3) ---
 ]
 
