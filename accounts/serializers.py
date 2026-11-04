@@ -6,6 +6,7 @@ serializers aceita `groups`, `is_staff`, `is_superuser` ou `is_active` no corpo.
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from clinica.permissions import papel, papel_dos_grupos
@@ -71,7 +72,11 @@ class RegistoSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         # Os validadores de settings (12 caracteres, comum, numérica, parecida com o username)
         candidato = User(username=attrs["username"], email=attrs["email"])
-        validate_password(attrs["password"], candidato)
+        try:
+            validate_password(attrs["password"], candidato)
+        except DjangoValidationError as erro:
+            # O erro fica no campo "password" (e não em non_field_errors)
+            raise serializers.ValidationError({"password": list(erro.messages)}) from erro
         return attrs
 
     def create(self, validated_data):
