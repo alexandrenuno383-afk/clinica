@@ -59,10 +59,16 @@ VET_ID=$(curl -s "$API/veterinarios/?search=Ana" -H "Authorization: Bearer $TOKE
 SERVICE_IDS=$(curl -s "$API/servicos/" -H "Authorization: Bearer $TOKEN" | jq -r '[.results[0].id,.results[1].id]')
 SERVICE_1=$(echo "$SERVICE_IDS" | jq -r '.[0]')
 SERVICE_2=$(echo "$SERVICE_IDS" | jq -r '.[1]')
+# Próximo dia útil daqui a ≥ 2 dias, às 10h de Lisboa (o seed dá horário de 2.ª a 6.ª, 9h–17h)
+INICIO=$(uv run python -c "from datetime import *; from zoneinfo import ZoneInfo
+d = date.today() + timedelta(days=2)
+d += timedelta(days=(7 - d.weekday()) % 7 if d.weekday() > 4 else 0)
+print(datetime.combine(d, time(10), ZoneInfo('Europe/Lisbon')).isoformat())")
 CONSULTA=$(curl -s -X POST "$API/consultas/" -H "$J" -H "Authorization: Bearer $TOKEN" \
-  -d "{\"animal\":$ANIMAL_ID,\"veterinario\":$VET_ID,\"inicio\":\"2026-11-20T10:00:00+00:00\",\"motivo\":\"Vacinação anual\",\"linhas\":[{\"servico\":$SERVICE_1,\"quantidade\":1},{\"servico\":$SERVICE_2,\"quantidade\":2}]}" )
+  -d "{\"animal\":$ANIMAL_ID,\"veterinario\":$VET_ID,\"inicio\":\"$INICIO\",\"motivo\":\"Vacinação anual\",\"linhas\":[{\"servico\":$SERVICE_1,\"quantidade\":1},{\"servico\":$SERVICE_2,\"quantidade\":2}]}" )
 CONSULTA_ID=$(echo "$CONSULTA" | jq -r '.id')
-# Repetir o mesmo pedido devolve 409 application/problem+json.
+# Repetir o mesmo pedido devolve 409 application/problem+json (o horário já está ocupado);
+# para correr o fluxo outra vez, troca time(10) por outra hora (ex.: time(11)).
 
 # 3. O veterinário realiza a consulta
 VLOGIN=$(curl -s -X POST "$API/auth/token/" -H "$J" \
