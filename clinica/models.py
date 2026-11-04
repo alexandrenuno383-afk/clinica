@@ -6,6 +6,8 @@ O cliente é o próprio User (sem perfil separado). Os papéis são grupos Djang
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Now
 
 
 class Veterinario(models.Model):
@@ -35,3 +37,41 @@ class Veterinario(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class Animal(models.Model):
+    class Especie(models.TextChoices):
+        CAO = "cao", "Cão"
+        GATO = "gato", "Gato"
+        AVE = "ave", "Ave"
+        ROEDOR = "roedor", "Roedor"
+        REPTIL = "reptil", "Réptil"
+        OUTRO = "outro", "Outro"
+
+    # PROTECT: não se apaga um cliente que ainda tem animais (e o histórico clínico)
+    dono = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="animais"
+    )
+    nome = models.CharField(max_length=80)
+    especie = models.CharField(max_length=10, choices=Especie)
+    raca = models.CharField(max_length=80, blank=True)
+    # Opcional: muitos animais adotados não têm data de nascimento conhecida
+    data_nascimento = models.DateField(null=True, blank=True)
+    arquivado = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nome", "id"]
+        verbose_name_plural = "animais"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(data_nascimento__lte=Now()), name="ck_animal_nascimento_nao_futuro"
+            ),
+        ]
+        indexes = [
+            # A lista "os meus animais (não arquivados)" filtra exatamente por isto
+            models.Index(fields=["dono", "arquivado"], name="ix_animal_dono_arquivado"),
+        ]
+
+    def __str__(self):
+        return f"{self.nome} ({self.get_especie_display()})"
