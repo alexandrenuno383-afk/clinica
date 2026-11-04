@@ -1,0 +1,999 @@
+openapi: 3.0.3
+info:
+  title: API da clínica veterinária
+  version: 1.0.0
+  description: DWFA 2026/27 · ISLA Gaia · M1
+paths:
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      description: |-
+        POST /auth/logout/ {"refresh": "..."} — põe o refresh na blacklist.
+
+        O access token continua válido até expirar (30 min): é o custo de um JWT sem estado.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklist'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklist'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklist'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenBlacklist'
+          description: ''
+  /api/v1/auth/registo/:
+    post:
+      operationId: v1_auth_registo_create
+      description: POST /auth/registo/ — um anónimo cria a sua conta de cliente (nunca
+        outro papel).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Registo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Registo'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registo'
+          description: ''
+  /api/v1/auth/token/:
+    post:
+      operationId: v1_auth_token_create
+      description: 'POST /auth/token/ — login: devolve access e refresh. 10 tentativas/min
+        por IP.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/consultas/:
+    get:
+      operationId: v1_consultas_list
+      parameters:
+      - in: query
+        name: animal
+        schema:
+          type: integer
+      - in: query
+        name: estado
+        schema:
+          type: string
+          enum:
+          - cancelada
+          - marcada
+          - realizada
+        description: |-
+          * `marcada` - Marcada
+          * `realizada` - Realizada
+          * `cancelada` - Cancelada
+      - in: query
+        name: inicio_antes
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: inicio_depois
+        schema:
+          type: string
+          format: date-time
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: veterinario
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConsultaList'
+          description: ''
+    post:
+      operationId: v1_consultas_create
+      description: Marca uma consulta com as suas linhas, numa só transação (tudo
+        ou nada).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultaCriar'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsultaCriar'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsultaCriar'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consulta'
+          description: ''
+        '400':
+          description: Dados inválidos (erros por campo, RFC 9457).
+        '403':
+          description: No response body
+        '409':
+          description: Estado não permite a operação, ou horário ocupado.
+  /api/v1/consultas/{id}/:
+    get:
+      operationId: v1_consultas_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this consulta.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consulta'
+          description: ''
+    patch:
+      operationId: v1_consultas_partial_update
+      description: Reagenda (`inicio`) ou corrige o `motivo`; só o gestor muda o `veterinario`.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this consulta.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedConsultaAlterar'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedConsultaAlterar'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedConsultaAlterar'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consulta'
+          description: ''
+        '400':
+          description: Dados inválidos (erros por campo, RFC 9457).
+        '403':
+          description: No response body
+        '404':
+          description: A consulta não existe ou não é visível para quem chama.
+        '409':
+          description: Estado não permite a operação, ou horário ocupado.
+  /api/v1/consultas/{id}/cancelar/:
+    post:
+      operationId: v1_consultas_cancelar_create
+      description: 'marcada → cancelada: o dono (com ≥ 24 h), o veterinário da consulta
+        ou o gestor.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this consulta.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consulta'
+          description: ''
+        '400':
+          description: Dados inválidos (erros por campo, RFC 9457).
+        '404':
+          description: A consulta não existe ou não é visível para quem chama.
+        '409':
+          description: Estado não permite a operação, ou horário ocupado.
+  /api/v1/consultas/{id}/realizar/:
+    post:
+      operationId: v1_consultas_realizar_create
+      description: 'marcada → realizada: o veterinário da consulta ou o gestor.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this consulta.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consulta'
+          description: ''
+        '403':
+          description: No response body
+        '404':
+          description: A consulta não existe ou não é visível para quem chama.
+        '409':
+          description: Estado não permite a operação, ou horário ocupado.
+  /api/v1/linhas-consulta/:
+    get:
+      operationId: v1_linhas_consulta_list
+      description: 'Só leitura: as linhas criam-se com a consulta (POST /consultas/).'
+      parameters:
+      - in: query
+        name: consulta
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: servico
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLinhaConsultaList'
+          description: ''
+  /api/v1/linhas-consulta/{id}/:
+    get:
+      operationId: v1_linhas_consulta_retrieve
+      description: 'Só leitura: as linhas criam-se com a consulta (POST /consultas/).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this linha de consulta.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinhaConsulta'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: v1_me_retrieve
+      description: GET/PATCH /me/ — quem é o utilizador do token; muda só o nome e
+        o e-mail.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    patch:
+      operationId: v1_me_partial_update
+      description: GET/PATCH /me/ — quem é o utilizador do token; muda só o nome e
+        o e-mail.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMe'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMe'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMe'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/me/password/:
+    post:
+      operationId: v1_me_password_create
+      description: POST /me/password/ — pede a password atual; termina as outras sessões.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MudarPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MudarPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MudarPassword'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/utilizadores/:
+    get:
+      operationId: v1_utilizadores_list
+      description: /utilizadores/ — só o gestor; lista, detalhe e `desativar`. Nunca
+        DELETE.
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: papel
+        schema:
+          type: string
+          enum:
+          - cliente
+          - gestor
+          - veterinario
+        description: |-
+          * `cliente` - Cliente
+          * `veterinario` - Veterinário
+          * `gestor` - Gestor
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUtilizadorList'
+          description: ''
+  /api/v1/utilizadores/{id}/:
+    get:
+      operationId: v1_utilizadores_retrieve
+      description: /utilizadores/ — só o gestor; lista, detalhe e `desativar`. Nunca
+        DELETE.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utilizador'
+          description: ''
+  /api/v1/utilizadores/{id}/desativar/:
+    post:
+      operationId: v1_utilizadores_desativar_create
+      description: /utilizadores/ — só o gestor; lista, detalhe e `desativar`. Nunca
+        DELETE.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utilizador'
+          description: ''
+        '409':
+          description: Já desativado, ou o gestor a desativar-se.
+components:
+  schemas:
+    Consulta:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        animal:
+          type: integer
+          readOnly: true
+        animal_nome:
+          type: string
+          readOnly: true
+        veterinario:
+          type: integer
+          readOnly: true
+        veterinario_nome:
+          type: string
+          readOnly: true
+        inicio:
+          type: string
+          format: date-time
+          readOnly: true
+        motivo:
+          type: string
+          readOnly: true
+        estado:
+          allOf:
+          - $ref: '#/components/schemas/EstadoEnum'
+          readOnly: true
+          default: marcada
+        linhas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinhaConsulta'
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        criada_por:
+          type: integer
+          readOnly: true
+          nullable: true
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+        atualizado_em:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - animal
+      - animal_nome
+      - atualizado_em
+      - criada_por
+      - criado_em
+      - estado
+      - id
+      - inicio
+      - linhas
+      - motivo
+      - total
+      - veterinario
+      - veterinario_nome
+    ConsultaCriar:
+      type: object
+      properties:
+        animal:
+          type: integer
+        veterinario:
+          type: integer
+        inicio:
+          type: string
+          format: date-time
+        motivo:
+          type: string
+          default: ''
+          maxLength: 255
+        linhas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinhaNova'
+      required:
+      - animal
+      - inicio
+      - linhas
+      - veterinario
+    EstadoEnum:
+      enum:
+      - marcada
+      - realizada
+      - cancelada
+      type: string
+      description: |-
+        * `marcada` - Marcada
+        * `realizada` - Realizada
+        * `cancelada` - Cancelada
+    LinhaConsulta:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        consulta:
+          type: integer
+          readOnly: true
+        servico:
+          type: integer
+          readOnly: true
+        servico_nome:
+          type: string
+          readOnly: true
+        quantidade:
+          type: integer
+          readOnly: true
+        preco_unitario:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        subtotal:
+          type: string
+          readOnly: true
+      required:
+      - consulta
+      - id
+      - preco_unitario
+      - quantidade
+      - servico
+      - servico_nome
+      - subtotal
+    LinhaNova:
+      type: object
+      description: 'Uma linha do POST: só o serviço e a quantidade (o preço vem do
+        catálogo).'
+      properties:
+        servico:
+          type: integer
+        quantidade:
+          type: integer
+          minimum: 1
+          default: 1
+      required:
+      - servico
+    Me:
+      type: object
+      description: 'GET e PATCH de /me/: só o nome e o e-mail se alteram.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        nome:
+          type: string
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        papel:
+          type: string
+          readOnly: true
+        groups:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - groups
+      - id
+      - papel
+      - username
+    MudarPassword:
+      type: object
+      properties:
+        password_atual:
+          type: string
+          writeOnly: true
+        password_nova:
+          type: string
+          writeOnly: true
+      required:
+      - password_atual
+      - password_nova
+    PaginatedConsultaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Consulta'
+    PaginatedLinhaConsultaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinhaConsulta'
+    PaginatedUtilizadorList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Utilizador'
+    PatchedConsultaAlterar:
+      type: object
+      description: 'PATCH: todos opcionais; `veterinario` só é aceite ao gestor (ver
+        o serviço).'
+      properties:
+        inicio:
+          type: string
+          format: date-time
+        motivo:
+          type: string
+          maxLength: 255
+        veterinario:
+          type: integer
+    PatchedMe:
+      type: object
+      description: 'GET e PATCH de /me/: só o nome e o e-mail se alteram.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        nome:
+          type: string
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        papel:
+          type: string
+          readOnly: true
+        groups:
+          type: array
+          items:
+            type: string
+          readOnly: true
+    Registo:
+      type: object
+      description: 'POST /auth/registo/: cria uma conta de cliente (sem grupos).'
+      properties:
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        nome:
+          type: string
+          writeOnly: true
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - nome
+      - password
+      - username
+    TokenBlacklist:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - refresh
+    TokenObtainPair:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - password
+      - refresh
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    Utilizador:
+      type: object
+      description: 'Lista do gestor: tudo só de leitura (as alterações são por ações).'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        nome:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        papel:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - id
+      - is_active
+      - nome
+      - papel
+      - username
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

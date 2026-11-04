@@ -33,4 +33,17 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run python manage.py makemigrations --check --dry-run
+      # O schema.yaml commitado tem de estar válido, sem avisos e igual ao que o código gera
+      - name: OpenAPI schema up to date
+        run: |
+          uv run python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+          diff -u schema.yaml /tmp/schema.yaml
+      # Settings de produção sem avisos (chave longa e aleatória só para este passo)
+      - name: check --deploy (prod settings)
+        run: |
+          SECRET_KEY="$(uv run python -c 'import secrets;print(secrets.token_urlsafe(50))')" \
+          uv run python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          ALLOWED_HOSTS: clinica.example
       - run: uv run pytest
