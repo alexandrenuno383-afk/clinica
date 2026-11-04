@@ -1,12 +1,18 @@
 [project]
-name = "isla-dwfa-ecommerce"
+name = "clinica"
 version = "0.1.0"
-description = "DWFA 2026/27 · esqueleto do projeto e-commerce · e-commerce project skeleton"
+description = "DWFA 2026/27 · API da clínica veterinária (M1)"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "argon2-cffi>=25.1.0",
     "django>=5.2,<5.3",
+    "django-cors-headers>=4.9.0",
     "django-environ>=0.14.0",
+    "django-filter>=26.2",
+    "djangorestframework>=3.18.3",
+    "djangorestframework-simplejwt>=5.5.1",
+    "drf-spectacular>=0.30.0",
     "psycopg[binary]>=3.2",
 ]
 
@@ -27,4 +33,4 @@ extend-exclude = ["migrations"]
 select = ["E", "F", "I", "B", "UP", "DJ"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["config", "accounts", "core", "shop"]
+known-first-party = ["config", "accounts", "core", "clinica"]

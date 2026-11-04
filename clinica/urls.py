@@ -1,0 +1,21 @@
+"""Rotas da API sob /api/v1/ (um viewset por recurso).
+
+Cada membro descomenta a linha do seu recurso quando o viewset existir; os
+registos ficam já aqui para os dois branches não mexerem nas mesmas linhas.
+"""
+
+from rest_framework.routers import DefaultRouter
+
+router = DefaultRouter()
+
+# --- Tiago (T2) ---
+# router.register("consultas", ConsultaViewSet, basename="consulta")
+# router.register("linhas-consulta", LinhaConsultaViewSet, basename="linhaconsulta")
+
+# --- Nuno (N1, N2, N3) ---
+# router.register("animais", AnimalViewSet, basename="animal")
+# router.register("veterinarios", VeterinarioViewSet, basename="veterinario")
+# router.register("servicos", ServicoViewSet, basename="servico")
+# router.register("pagamentos", PagamentoViewSet, basename="pagamento")
+
+urlpatterns = router.urls

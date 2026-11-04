@@ -5,6 +5,7 @@ PT: tudo o que é igual em dev, test e prod vive aqui; o que muda vem do ambient
 here; whatever differs comes from the environment (`.env`, never in git).
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -25,12 +26,20 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "django_filters",
+    "drf_spectacular",
+    "rest_framework_simplejwt.token_blacklist",
+    "corsheaders",
     # apps do projeto · project apps
     "accounts",
     "core",
+    "clinica",
 ]
 
 MIDDLEWARE = [
+    # CORS primeiro: tem de responder ao preflight antes dos outros middlewares
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -67,12 +76,22 @@ AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
+    },
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# Argon2 primeiro; o PBKDF2 fica para validar hashes antigos (migrados no próximo login)
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+
 LANGUAGE_CODE = "en-us"
+# Guarda-se em UTC (USE_TZ); as regras de horário (9h–19h) usam a hora de Lisboa
 TIME_ZONE = "Europe/Lisbon"
 USE_I18N = True
 USE_TZ = True
@@ -81,3 +100,46 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# API REST (Django REST Framework)
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ],
+    # JWT para a SPA; sessão para o admin e a Browsable API (por esta ordem)
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    # Fechado por omissão: cada vista que abre tem de o dizer explicitamente
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_THROTTLE_RATES": {"auth": "10/minute"},
+    # Erros no formato RFC 9457 (application/problem+json)
+    "EXCEPTION_HANDLER": "core.exceptions.problem_details_handler",
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
+}
+
+# CORS: só as origens da lista (a SPA do Vite em dev); nunca CORS_ALLOW_ALL_ORIGINS
+CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:5173"])
+CORS_URLS_REGEX = r"^/api/.*$"
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "API da clínica veterinária",
+    "DESCRIPTION": "DWFA 2026/27 · ISLA Gaia · M1",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # O Swagger guarda o token entre recargas da página
+    "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
+}
