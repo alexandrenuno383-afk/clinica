@@ -527,6 +527,30 @@ paths:
           description: A consulta não existe ou não é visível para quem chama.
         '409':
           description: Estado não permite a operação, ou horário ocupado.
+  /api/v1/consultas/{id}/pagar/:
+    post:
+      operationId: v1_consultas_pagar_create
+      description: Cria o pagamento pendente com o total calculado a partir das linhas
+        da consulta.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this consulta.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Pagamento pendente criado.
+        '403':
+          description: No response body
+        '409':
+          description: Estado não permite a operação, ou horário ocupado.
   /api/v1/consultas/{id}/realizar/:
     post:
       operationId: v1_consultas_realizar_create
@@ -690,6 +714,148 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/pagamentos/:
+    get:
+      operationId: v1_pagamentos_list
+      parameters:
+      - in: query
+        name: consulta
+        schema:
+          type: integer
+      - in: query
+        name: estado
+        schema:
+          type: string
+          enum:
+          - cancelado
+          - pago
+          - pendente
+        description: |-
+          * `pendente` - Pendente
+          * `pago` - Pago
+          * `cancelado` - Cancelado
+      - in: query
+        name: metodo
+        schema:
+          type: string
+          enum:
+          - cartao
+          - mbway
+          - multibanco
+          - numerario
+        description: |-
+          * `multibanco` - Multibanco
+          * `mbway` - MB WAY
+          * `cartao` - Cartão
+          * `numerario` - Numerário
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPagamentoList'
+          description: ''
+  /api/v1/pagamentos/{id}/:
+    get:
+      operationId: v1_pagamentos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pagamento.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagamento'
+          description: ''
+  /api/v1/pagamentos/{id}/cancelar/:
+    post:
+      operationId: v1_pagamentos_cancelar_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pagamento.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagamento'
+          description: ''
+        '403':
+          description: No response body
+        '404':
+          description: No response body
+        '409':
+          description: O estado atual do pagamento não permite a operação.
+  /api/v1/pagamentos/{id}/confirmar/:
+    post:
+      operationId: v1_pagamentos_confirmar_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pagamento.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagamento'
+          description: ''
+        '403':
+          description: No response body
+        '404':
+          description: No response body
+        '409':
+          description: O estado atual do pagamento não permite a operação.
   /api/v1/registos-clinicos/:
     get:
       operationId: v1_registos_clinicos_list
@@ -1338,7 +1504,7 @@ components:
           readOnly: true
         estado:
           allOf:
-          - $ref: '#/components/schemas/EstadoEnum'
+          - $ref: '#/components/schemas/ConsultaEstadoEnum'
           readOnly: true
           default: marcada
         linhas:
@@ -1400,6 +1566,16 @@ components:
       - inicio
       - linhas
       - veterinario
+    ConsultaEstadoEnum:
+      enum:
+      - marcada
+      - realizada
+      - cancelada
+      type: string
+      description: |-
+        * `marcada` - Marcada
+        * `realizada` - Realizada
+        * `cancelada` - Cancelada
     EspecialidadeEnum:
       enum:
       - geral
@@ -1430,16 +1606,6 @@ components:
         * `roedor` - Roedor
         * `reptil` - Réptil
         * `outro` - Outro
-    EstadoEnum:
-      enum:
-      - marcada
-      - realizada
-      - cancelada
-      type: string
-      description: |-
-        * `marcada` - Marcada
-        * `realizada` - Realizada
-        * `cancelada` - Cancelada
     LinhaConsulta:
       type: object
       properties:
@@ -1523,6 +1689,18 @@ components:
       - id
       - papel
       - username
+    MetodoEnum:
+      enum:
+      - multibanco
+      - mbway
+      - cartao
+      - numerario
+      type: string
+      description: |-
+        * `multibanco` - Multibanco
+        * `mbway` - MB WAY
+        * `cartao` - Cartão
+        * `numerario` - Numerário
     MudarPassword:
       type: object
       properties:
@@ -1535,6 +1713,68 @@ components:
       required:
       - password_atual
       - password_nova
+    Pagamento:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        consulta:
+          type: integer
+          readOnly: true
+        consulta_animal:
+          type: integer
+          readOnly: true
+        valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        metodo:
+          allOf:
+          - $ref: '#/components/schemas/MetodoEnum'
+          readOnly: true
+        estado:
+          allOf:
+          - $ref: '#/components/schemas/PagamentoEstadoEnum'
+          readOnly: true
+        referencia:
+          type: string
+          readOnly: true
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+        pago_em:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        confirmado_por:
+          type: integer
+          readOnly: true
+          nullable: true
+      required:
+      - confirmado_por
+      - consulta
+      - consulta_animal
+      - criado_em
+      - estado
+      - id
+      - metodo
+      - pago_em
+      - referencia
+      - valor
+    PagamentoEstadoEnum:
+      enum:
+      - pendente
+      - pago
+      - cancelado
+      type: string
+      description: |-
+        * `pendente` - Pendente
+        * `pago` - Pago
+        * `cancelado` - Cancelado
     PaginatedAnimalList:
       type: object
       required:
@@ -1604,6 +1844,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LinhaConsulta'
+    PaginatedPagamentoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pagamento'
     PaginatedRegistoClinicoList:
       type: object
       required:

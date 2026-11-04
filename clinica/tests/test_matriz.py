@@ -12,6 +12,7 @@ import pytest
 from clinica.factories import (
     AnimalFactory,
     ConsultaFactory,
+    PagamentoFactory,
     RegistoClinicoFactory,
     ServicoFactory,
 )
@@ -89,6 +90,16 @@ def _servico_inativo(actors):
     return f"/api/v1/servicos/{servico.pk}/"
 
 
+def _pagamento_do_cliente(actors):
+    """/pagamentos/{da consulta do cliente}/"""
+    consulta = ConsultaFactory(
+        animal=AnimalFactory(dono=actors["cliente"]),
+        veterinario=actors["veterinario"].veterinario,
+        estado="realizada",
+    )
+    return f"/api/v1/pagamentos/{PagamentoFactory(consulta=consulta).pk}/"
+
+
 MATRIZ = [
     # --- Comum (Bloco 0) ---
     _linha("get", "/api/v1/", 401, 200, 200, 200),
@@ -128,6 +139,12 @@ MATRIZ = [
     _linha("get", "/api/v1/servicos/", 401, 200, 200, 200),
     _linha("post", "/api/v1/servicos/", 401, 403, 403, 400, corpo={}),
     _linha("get", _servico_inativo, 401, 404, 404, 200),
+    # --- Nuno: pagamentos (N3) ---
+    _linha("get", "/api/v1/pagamentos/", 401, 200, 200, 200),
+    _linha("post", "/api/v1/pagamentos/", 401, 405, 405, 405, corpo={}),
+    _linha("get", _pagamento_do_cliente, 401, 200, 200, 200),
+    _linha("post", lambda actors: _pagamento_do_cliente(actors) + "confirmar/", 401, 403, 403, 200),
+    _linha("post", lambda actors: _pagamento_do_cliente(actors) + "cancelar/", 401, 200, 403, 403),
 ]
 
 
