@@ -5,9 +5,9 @@ EN: one line per decision — what, why, rejected alternative. Grows ficha by fi
 
 ## Esqueleto · Skeleton
 
-- **`AUTH_USER_MODEL = "accounts.User"` desde o dia zero** — trocar depois da primeira migração obriga a reescrever o histórico; um `AbstractUser` vazio não custa nada. · Declared on day zero; swapping later means rewriting migration history; an empty `AbstractUser` is free.
-- **Settings por ambiente (`base/dev/test/prod`) com `django-environ`** — o mesmo código em todos os ambientes, só as variáveis mudam (12-factor); segredos fora do git. · Same code everywhere, only env vars change; secrets stay out of git.
-- **`/api/health/` devolve 503, não 500, com a base de dados em baixo** — é o código que um load balancer lê como "tira esta instância de rotação". · 503 is what a load balancer reads as "take this instance out of rotation".
+- **`AUTH_USER_MODEL = "accounts.User"` desde o dia zero** — trocar depois da primeira migração obriga a reescrever o histórico; um `AbstractUser` vazio não custa nada. Rejeitado: o `auth.User` do Django. · Declared on day zero; swapping later means rewriting migration history; an empty `AbstractUser` is free.
+- **Settings por ambiente (`base/dev/test/prod`) com `django-environ`** — o mesmo código em todos os ambientes, só as variáveis mudam (12-factor); segredos fora do git. Rejeitado: um só `settings.py` com `if DEBUG`. · Same code everywhere, only env vars change; secrets stay out of git.
+- **`/api/health/` devolve 503, não 500, com a base de dados em baixo** — é o código que um load balancer lê como "tira esta instância de rotação". Rejeitado: deixar a exceção da BD dar 500. · 503 is what a load balancer reads as "take this instance out of rotation".
 
 ## M1 · Bloco 0 — domínio e fundações (Tiago)
 
