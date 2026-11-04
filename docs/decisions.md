@@ -138,6 +138,8 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Pagamentos mudam de estado apenas por ações e com `select_for_update`** — serializa pagamento, confirmação e cancelamento concorrentes. Rejeitado: aceitar o estado ou o valor no corpo.
 - **Horários são janelas semanais; sem janelas ativas mantém-se a regra geral 9h–19h** — permite adotar o calendário gradualmente. Rejeitado: tornar obrigatórios horários antes de os veterinários os configurarem.
 - **Sobreposições são rejeitadas e o intervalo é semiaberto `[início, fim)`** — janelas adjacentes podem encostar sem conflito. Rejeitado: proibir horários que começam exatamente quando o anterior termina.
+- **O seed identifica dados demonstrativos por nomes/códigos estáveis e cria consultas por chave estável** — repetir o comando não multiplica os registos. Rejeitado: dados aleatórios novos em cada execução.
+- **`seed --animais N` cria extras determinísticos em `bulk_create`** — permite preparar conjuntos grandes para o trabalho de investigação. Rejeitado: inserir cada animal extra numa operação individual.
 
 ### Matriz endpoint × papel — recursos do Nuno
 
