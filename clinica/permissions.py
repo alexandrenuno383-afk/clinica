@@ -38,6 +38,18 @@ def papel(user):
     return user._papel
 
 
+def limpar_papel(user):
+    """Esquece o papel em cache (chamar depois de mudar os grupos do user)."""
+    user.__dict__.pop("_papel", None)
+
+
+def _limpar_papel_quando_grupos_mudam(sender, instance, action, **kwargs):
+    # user.groups.add/remove/clear(...) invalida a cache desse objeto user automaticamente.
+    # Se a mudança vier do lado do grupo (group.user_set.add(user)), chamar limpar_papel.
+    if action in ("post_add", "post_remove", "post_clear") and hasattr(instance, "groups"):
+        limpar_papel(instance)
+
+
 def is_gestor(user):
     return papel(user) == GESTOR
 
