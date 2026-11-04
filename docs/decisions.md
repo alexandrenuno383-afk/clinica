@@ -36,3 +36,37 @@ EN: one line per decision — what, why, rejected alternative. Grows ficha by fi
 - **Argon2 primeiro, PBKDF2 a seguir; password mínima de 12** — os hashes antigos continuam a validar e migram no próximo login. Rejeitado: só PBKDF2.
 - **`CORS_ALLOWED_ORIGINS` lido do `.env`** — só a SPA (`http://localhost:5173` em dev). Rejeitado: `CORS_ALLOW_ALL_ORIGINS`.
 - **Pacotes por recurso (`views/`, `serializers/`, `services/`) e rotas pré-registadas em `clinica/urls.py`** — os dois membros trabalham em paralelo sem conflitos. Rejeitado: um `views.py` único.
+
+## M1 · T2 — consultas e fluxo de negócio (Tiago)
+
+- **Marcar = um só `POST /consultas/` com as linhas, num `transaction.atomic`** — a consulta é gravada primeiro e as linhas a seguir; uma linha inválida levanta a exceção e desfaz tudo. Rejeitado: criar a consulta e depois `POST /linhas-consulta/` (estados intermédios sem linhas).
+- **Horário ocupado detetado só pela `UniqueConstraint` (o `IntegrityError` passa a 409), sem um "SELECT existe?" antes** — é o único método correto com dois pedidos em simultâneo. Rejeitado: verificar em Python, que tem uma janela de corrida.
+- **O `save` da consulta corre num savepoint (`atomic` aninhado)** — o `IntegrityError` não deixa a transação de fora num estado partido. Rejeitado: apanhar o erro sem savepoint.
+- **Horário: `inicio` entre as 9h00 e as 18h30 de Lisboa, em blocos de 30 min** — o último bloco acaba às 19h. Rejeitado: aceitar 19h00, que acabaria fora de horas.
+- **A regra do horário é sobre `timezone.localtime(inicio)`** — no verão, 09:00 em Lisboa são 08:00 UTC. Rejeitado: comparar a hora UTC.
+- **Veterinário inativo dá 400 (erro no campo `veterinario`); veterinário ocupado dá 409** — o inativo é um dado inválido, o ocupado é um conflito de estado. Rejeitado: o mesmo código para os dois.
+- **Os erros das linhas vêm por posição (`{"linhas": [{}, {"servico": [...]}]}`)** — a SPA marca a linha certa. Rejeitado: uma mensagem única.
+- **Serviço repetido na mesma consulta dá 400 na validação** — não chega à `UniqueConstraint`, que daria um 409 enganador. Rejeitado: deixar a BD recusar.
+- **Os serviços são bloqueados (`select_for_update`) ao copiar o preço** — o preço copiado é o que está no catálogo nesse instante. Rejeitado: ler sem bloqueio.
+- **`total` calculado com `annotate(Coalesce(Sum(quantidade × preco_unitario), 0))`** — 3 queries por página (COUNT, consultas com total, linhas por prefetch). Rejeitado: somar em Python por consulta (N+1).
+- **Ações (`realizar`, `cancelar`) e o PATCH bloqueiam a consulta (`select_for_update`) e verificam o estado** — repetir ou estar fora de estado dá 409. Rejeitado: verificar sem bloqueio.
+- **O dono só cancela ou reagenda com ≥ 24 h (senão 400); o veterinário da consulta e o gestor cancelam sempre** — a regra de antecedência protege a agenda, não o pessoal da clínica. Rejeitado: 24 h para todos.
+- **O veterinário não marca nem reagenda (403); só o gestor muda o `veterinario` (403 para o cliente)** — a escolha mais restritiva da secção 3 (o documento só dá ao veterinário a agenda, `realizar` e `cancelar`). Rejeitado: o veterinário reagendar a sua agenda.
+- **`realizar` não exige que a hora já tenha passado** — o fluxo de demonstração (marcar → realizar → registo clínico) tem de correr num só `curl`. Rejeitado: 409 antes do `inicio`.
+- **Papel por ação verificado em `has_object_permission` (depois do `get_object`)** — um veterinário que tenta mexer na consulta de outro recebe 404, não 403. Rejeitado: verificar tudo em `has_permission`, que dava 403 e confirmava que o objeto existe.
+- **O cliente escolhe o animal num queryset filtrado (`get_fields`, só no serializer de topo)** — um animal alheio dá 400 "não existe" e nada mais. Rejeitado: 403, que confirma que o animal existe.
+- **Sem PUT e sem DELETE em consultas, e as linhas só de leitura (405)** — cancela-se, não se apaga; as linhas só nascem com a consulta. Rejeitado: DELETE com `CASCADE` nas linhas.
+- **O `estado` nunca muda por PATCH** — não está no serializer de alteração; só as ações o mudam. Rejeitado: um PATCH a `estado` validado à mão.
+
+### Matriz endpoint × papel — consultas e linhas
+
+| Endpoint | Anónimo | Cliente | Veterinário | Gestor |
+| --- | --- | --- | --- | --- |
+| `GET /consultas/`, `/consultas/{id}/` | 401 | as dos seus animais (alheias 404) | a sua agenda (as de outros 404) | todas |
+| `POST /consultas/` (com linhas) | 401 | ✔ para os seus animais | 403 | ✔ para qualquer animal |
+| `PATCH /consultas/{id}/` (`inicio`, `motivo`) | 401 | ✔ se marcada e ≥ 24 h | 403 (as de outros 404) | ✔ (e o `veterinario`) |
+| `POST /consultas/{id}/realizar/` | 401 | 403 | ✔ as suas (409 se repetido) | ✔ |
+| `POST /consultas/{id}/cancelar/` | 401 | ✔ com ≥ 24 h (senão 400) | ✔ as suas | ✔ |
+| `PUT` ou `DELETE /consultas/{id}/` | 401 | 405 | 405 | 405 |
+| `GET /linhas-consulta/` | 401 | as suas | as das suas consultas | todas |
+| `POST`/`PATCH`/`DELETE /linhas-consulta/` | 401 | 405 | 405 | 405 |
