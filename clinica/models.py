@@ -6,7 +6,7 @@ O cliente é o próprio User (sem perfil separado). Os papéis são grupos Djang
 
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.db.models.functions import Now
 
 
@@ -255,3 +255,41 @@ class RegistoClinico(models.Model):
 
     def __str__(self):
         return f"Registo #{self.pk} · consulta #{self.consulta_id}"
+
+
+class Horario(models.Model):
+    """Janela semanal em que um veterinário pode receber consultas."""
+
+    class DiaSemana(models.IntegerChoices):
+        SEGUNDA = 0, "Segunda-feira"
+        TERCA = 1, "Terça-feira"
+        QUARTA = 2, "Quarta-feira"
+        QUINTA = 3, "Quinta-feira"
+        SEXTA = 4, "Sexta-feira"
+        SABADO = 5, "Sábado"
+        DOMINGO = 6, "Domingo"
+
+    veterinario = models.ForeignKey(Veterinario, on_delete=models.CASCADE, related_name="horarios")
+    dia_semana = models.IntegerField(choices=DiaSemana.choices)
+    hora_inicio = models.TimeField()
+    hora_fim = models.TimeField()
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["dia_semana", "hora_inicio", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(hora_fim__gt=F("hora_inicio")), name="ck_horario_fim_depois_inicio"
+            ),
+            models.UniqueConstraint(
+                fields=["veterinario", "dia_semana", "hora_inicio"],
+                name="uq_horario_vet_dia_inicio",
+            ),
+        ]
+        indexes = [models.Index(fields=["veterinario", "dia_semana"], name="ix_horario_vet_dia")]
+
+    def __str__(self):
+        return (
+            f"{self.veterinario} · {self.get_dia_semana_display()} · "
+            f"{self.hora_inicio}–{self.hora_fim}"
+        )
