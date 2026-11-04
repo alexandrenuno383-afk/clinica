@@ -130,6 +130,7 @@ def alterar_consulta(consulta, *, user, inicio=None, motivo=None, veterinario=No
     p = papel(user)
     if consulta.estado != Consulta.Estado.MARCADA:
         raise Conflito(f"A consulta está {consulta.estado}; só se alteram consultas marcadas.")
+    antes = (consulta.inicio, consulta.veterinario_id)
     if veterinario is not None and veterinario.pk != consulta.veterinario_id:
         if p != GESTOR:
             raise PermissionDenied("Só o gestor muda o veterinário de uma consulta.")
@@ -140,6 +141,11 @@ def alterar_consulta(consulta, *, user, inicio=None, motivo=None, veterinario=No
             raise ValidationError({"inicio": "Só se reagenda com pelo menos 24 h de antecedência."})
         validar_inicio(inicio)
         consulta.inicio = inicio
+    # Mudar a hora ou o veterinário tem de respeitar o horário semanal, como ao marcar
+    if (consulta.inicio, consulta.veterinario_id) != antes and not veterinario_tem_horario(
+        consulta.veterinario, consulta.inicio
+    ):
+        raise ValidationError({"inicio": "O veterinário não está disponível nesse horário."})
     if motivo is not None:
         consulta.motivo = motivo
     _gravar(consulta)
