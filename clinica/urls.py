@@ -6,6 +6,7 @@ registos ficam já aqui para os dois branches não mexerem nas mesmas linhas.
 
 from rest_framework.routers import DefaultRouter
 
+from .views.animais import AnimalViewSet
 from .views.consultas import ConsultaViewSet, LinhaConsultaViewSet
 from .views.registos import RegistoClinicoViewSet
 
@@ -19,7 +20,7 @@ router.register("linhas-consulta", LinhaConsultaViewSet, basename="linhaconsulta
 router.register("registos-clinicos", RegistoClinicoViewSet, basename="registoclinico")
 
 # --- Nuno (N1, N2, N3) ---
-# router.register("animais", AnimalViewSet, basename="animal")
+router.register("animais", AnimalViewSet, basename="animal")
 # router.register("veterinarios", VeterinarioViewSet, basename="veterinario")
 # router.register("servicos", ServicoViewSet, basename="servico")
 # router.register("pagamentos", PagamentoViewSet, basename="pagamento")

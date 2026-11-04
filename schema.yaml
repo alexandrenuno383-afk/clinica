@@ -4,6 +4,229 @@ info:
   version: 1.0.0
   description: DWFA 2026/27 · ISLA Gaia · M1
 paths:
+  /api/v1/animais/:
+    get:
+      operationId: v1_animais_list
+      parameters:
+      - in: query
+        name: arquivado
+        schema:
+          type: boolean
+      - in: query
+        name: dono
+        schema:
+          type: integer
+      - in: query
+        name: especie
+        schema:
+          type: string
+          enum:
+          - ave
+          - cao
+          - gato
+          - outro
+          - reptil
+          - roedor
+        description: |-
+          * `cao` - Cão
+          * `gato` - Gato
+          * `ave` - Ave
+          * `roedor` - Roedor
+          * `reptil` - Réptil
+          * `outro` - Outro
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAnimalList'
+          description: ''
+    post:
+      operationId: v1_animais_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Animal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Animal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Animal'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+          description: ''
+  /api/v1/animais/{id}/:
+    get:
+      operationId: v1_animais_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this animal.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+          description: ''
+    put:
+      operationId: v1_animais_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this animal.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Animal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Animal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Animal'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+          description: ''
+    patch:
+      operationId: v1_animais_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this animal.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAnimal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAnimal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAnimal'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+          description: ''
+    delete:
+      operationId: v1_animais_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this animal.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '403':
+          description: No response body
+        '404':
+          description: O animal não existe ou não é visível para quem chama.
+        '409':
+          description: O animal tem consultas e não pode ser apagado.
+  /api/v1/animais/{id}/arquivar/:
+    post:
+      operationId: v1_animais_arquivar_create
+      description: Arquiva o animal e conserva as consultas e o respetivo histórico.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this animal.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+          description: ''
+        '403':
+          description: No response body
+        '404':
+          description: O animal não existe ou não é visível para quem chama.
   /api/v1/auth/logout/:
     post:
       operationId: v1_auth_logout_create
@@ -711,6 +934,45 @@ paths:
           description: Já desativado, ou o gestor a desativar-se.
 components:
   schemas:
+    Animal:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        dono:
+          type: integer
+          readOnly: true
+        dono_nome:
+          type: string
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 80
+        especie:
+          $ref: '#/components/schemas/EspecieEnum'
+        raca:
+          type: string
+          maxLength: 80
+        data_nascimento:
+          type: string
+          format: date
+          nullable: true
+        arquivado:
+          type: boolean
+          readOnly: true
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - arquivado
+      - criado_em
+      - dono
+      - dono_nome
+      - especie
+      - id
+      - nome
     Consulta:
       type: object
       properties:
@@ -800,6 +1062,22 @@ components:
       - inicio
       - linhas
       - veterinario
+    EspecieEnum:
+      enum:
+      - cao
+      - gato
+      - ave
+      - roedor
+      - reptil
+      - outro
+      type: string
+      description: |-
+        * `cao` - Cão
+        * `gato` - Gato
+        * `ave` - Ave
+        * `roedor` - Roedor
+        * `reptil` - Réptil
+        * `outro` - Outro
     EstadoEnum:
       enum:
       - marcada
@@ -905,6 +1183,29 @@ components:
       required:
       - password_atual
       - password_nova
+    PaginatedAnimalList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Animal'
     PaginatedConsultaList:
       type: object
       required:
@@ -997,6 +1298,37 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Utilizador'
+    PatchedAnimal:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        dono:
+          type: integer
+          readOnly: true
+        dono_nome:
+          type: string
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 80
+        especie:
+          $ref: '#/components/schemas/EspecieEnum'
+        raca:
+          type: string
+          maxLength: 80
+        data_nascimento:
+          type: string
+          format: date
+          nullable: true
+        arquivado:
+          type: boolean
+          readOnly: true
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedConsultaAlterar:
       type: object
       description: 'PATCH: todos opcionais; `veterinario` só é aceite ao gestor (ver
