@@ -93,6 +93,13 @@ def test_horario_ativo_cobre_so_a_janela_e_o_dia_definidos(actors):
     assert not veterinario_tem_horario(vet, outro_dia)
 
 
+def test_o_bloco_de_30_min_tem_de_caber_na_janela(actors):
+    vet = actors["veterinario"].veterinario
+    HorarioFactory(veterinario=vet, hora_inicio=time(9), hora_fim=time(12, 15))
+    assert veterinario_tem_horario(vet, datetime(2026, 11, 2, 11, 30, tzinfo=LISBOA))
+    assert not veterinario_tem_horario(vet, datetime(2026, 11, 2, 12, 0, tzinfo=LISBOA))
+
+
 def test_marcar_fora_do_horario_ativo_da_400(actors, as_):
     vet = actors["veterinario"].veterinario
     HorarioFactory(
