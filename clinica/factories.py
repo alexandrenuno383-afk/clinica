@@ -9,7 +9,15 @@ from django.utils import timezone
 
 from accounts.factories import UserFactory
 
-from .models import Animal, Consulta, LinhaConsulta, Pagamento, Servico, Veterinario
+from .models import (
+    Animal,
+    Consulta,
+    LinhaConsulta,
+    Pagamento,
+    RegistoClinico,
+    Servico,
+    Veterinario,
+)
 from .permissions import GESTORES, VETERINARIOS
 
 
@@ -109,3 +117,15 @@ class PagamentoFactory(factory.django.DjangoModelFactory):
     metodo = Pagamento.Metodo.MULTIBANCO
     estado = Pagamento.Estado.PENDENTE
     referencia = factory.Sequence(lambda n: f"PAG-{n:06d}")
+
+
+class RegistoClinicoFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = RegistoClinico
+
+    # Só há registos de consultas realizadas, escritos pelo veterinário da consulta
+    consulta = factory.SubFactory(ConsultaFactory, estado=Consulta.Estado.REALIZADA)
+    autor = factory.SelfAttribute("consulta.veterinario")
+    diagnostico = "Saudável"
+    tratamento = "Nenhum"
+    peso_kg = Decimal("12.40")
