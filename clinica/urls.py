@@ -6,11 +6,13 @@ registos ficam já aqui para os dois branches não mexerem nas mesmas linhas.
 
 from rest_framework.routers import DefaultRouter
 
+from .views.consultas import ConsultaViewSet, LinhaConsultaViewSet
+
 router = DefaultRouter()
 
 # --- Tiago (T2) ---
-# router.register("consultas", ConsultaViewSet, basename="consulta")
-# router.register("linhas-consulta", LinhaConsultaViewSet, basename="linhaconsulta")
+router.register("consultas", ConsultaViewSet, basename="consulta")
+router.register("linhas-consulta", LinhaConsultaViewSet, basename="linhaconsulta")
 
 # --- Nuno (N1, N2, N3) ---
 # router.register("animais", AnimalViewSet, basename="animal")
