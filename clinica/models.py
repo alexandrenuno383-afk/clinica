@@ -75,3 +75,24 @@ class Animal(models.Model):
 
     def __str__(self):
         return f"{self.nome} ({self.get_especie_display()})"
+
+
+class Servico(models.Model):
+    """Catálogo de serviços (consulta geral, vacina, análises...). Desativa-se depois de usado."""
+
+    codigo = models.CharField(max_length=20, unique=True)
+    nome = models.CharField(max_length=120)
+    preco = models.DecimalField(max_digits=8, decimal_places=2)
+    duracao_min = models.PositiveSmallIntegerField(default=30)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["nome"]
+        verbose_name = "serviço"
+        constraints = [
+            models.CheckConstraint(condition=Q(preco__gte=0), name="ck_servico_preco_nao_negativo"),
+            models.CheckConstraint(condition=Q(duracao_min__gt=0), name="ck_servico_duracao_gt_0"),
+        ]
+
+    def __str__(self):
+        return f"{self.codigo} · {self.nome}"

@@ -16,6 +16,22 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
+            name='Servico',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('codigo', models.CharField(max_length=20, unique=True)),
+                ('nome', models.CharField(max_length=120)),
+                ('preco', models.DecimalField(decimal_places=2, max_digits=8)),
+                ('duracao_min', models.PositiveSmallIntegerField(default=30)),
+                ('ativo', models.BooleanField(default=True)),
+            ],
+            options={
+                'verbose_name': 'serviço',
+                'ordering': ['nome'],
+                'constraints': [models.CheckConstraint(condition=models.Q(('preco__gte', 0)), name='ck_servico_preco_nao_negativo'), models.CheckConstraint(condition=models.Q(('duracao_min__gt', 0)), name='ck_servico_duracao_gt_0')],
+            },
+        ),
+        migrations.CreateModel(
             name='Veterinario',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
