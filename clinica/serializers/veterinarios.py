@@ -3,6 +3,7 @@
 from rest_framework import serializers
 
 from ..models import Veterinario
+from ..permissions import GESTOR, papel
 
 
 class VeterinarioPublicoSerializer(serializers.ModelSerializer):
@@ -29,6 +30,14 @@ class VeterinarioSerializer(serializers.ModelSerializer):
             "ativo",
         ]
         read_only_fields = ["id", "username", "email", "especialidade", "ativo"]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        # Só o gestor muda a especialidade; o `ativo` muda sempre pela ação `desativar`
+        request = self.context.get("request")
+        if request is not None and papel(request.user) == GESTOR:
+            fields["especialidade"].read_only = False
+        return fields
 
 
 class VeterinarioCriarSerializer(serializers.Serializer):

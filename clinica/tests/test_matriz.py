@@ -210,7 +210,7 @@ MATRIZ = [
     _linha("post", "/api/v1/veterinarios/", 401, 403, 403, 400, corpo={}),
     _linha("get", _veterinario_da_lista, 401, 200, 200, 200),
     _linha("delete", _veterinario_da_lista, 401, 405, 405, 405),
-    _linha("patch", _veterinario_da_lista, 401, 403, 200, 403, corpo={"telefone": "219999999"}),
+    _linha("patch", _veterinario_da_lista, 401, 403, 200, 200, corpo={"telefone": "219999999"}),
     _linha("post", _desativar_veterinario, 401, 403, 403, 200),
     _linha("get", "/api/v1/servicos/", 401, 200, 200, 200),
     _linha("post", "/api/v1/servicos/", 401, 403, 403, 400, corpo={}),

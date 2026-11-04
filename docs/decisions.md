@@ -140,6 +140,7 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Sobreposições são rejeitadas e o intervalo é semiaberto `[início, fim)`** — janelas adjacentes podem encostar sem conflito. Rejeitado: proibir horários que começam exatamente quando o anterior termina.
 - **O bloco inteiro da consulta (30 min) tem de caber numa janela ativa** — uma janela até às 12h15 não aceita uma consulta às 12h00. Rejeitado: verificar só a hora de início.
 - **O horário semanal verifica-se ao marcar, ao reagendar e quando o gestor muda o veterinário** — qualquer caminho que mude a agenda respeita a mesma regra. Rejeitado: verificar só no `POST /consultas/`.
+- **O gestor edita qualquer perfil veterinário, incluindo a especialidade; o `ativo` só muda pela ação `desativar`** — como pede o enunciado ("criar, editar, desativar"), e a desativação continua a fechar também a conta. Rejeitado: deixar o `ativo` editável por PATCH, que desativaria o perfil sem desativar a conta.
 - **O gestor também cancela pagamentos pendentes** — como pede o enunciado ("o dono, se pendente, ou o gestor"); o veterinário só lê. Rejeitado: cancelar só pelo dono.
 - **O seed identifica dados demonstrativos por nomes/códigos estáveis e cria consultas por chave estável** — repetir o comando não multiplica os registos. Rejeitado: dados aleatórios novos em cada execução.
 - **`seed --animais N` cria extras determinísticos em `bulk_create`** — permite preparar conjuntos grandes para o trabalho de investigação. Rejeitado: inserir cada animal extra numa operação individual.
@@ -153,7 +154,7 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 | `POST /animais/{id}/arquivar/` | 401 | os seus | 403 | qualquer |
 | `GET /veterinarios/` | 401 | campos públicos | perfil próprio completo | todos |
 | `POST /veterinarios/`, `desativar` | 401 | 403 | 403 | permitido |
-| `PATCH /veterinarios/{id}/` | 401 | 403 | só o perfil próprio | 403 |
+| `PATCH /veterinarios/{id}/` | 401 | 403 | só o perfil próprio (sem `especialidade` e `ativo`) | qualquer perfil, incluindo a `especialidade` |
 | `PUT` ou `DELETE /veterinarios/{id}/` | 401 | 405 | 405 | 405 |
 | `GET /servicos/` | 401 | ativos | ativos | todos |
 | CRUD `/servicos/` | 401 | 403 | 403 | permitido; DELETE usado 409 |
