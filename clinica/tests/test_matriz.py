@@ -151,7 +151,7 @@ MATRIZ = [
     _linha("post", "/api/v1/pagamentos/", 401, 405, 405, 405, corpo={}),
     _linha("get", _pagamento_do_cliente, 401, 200, 200, 200),
     _linha("post", lambda actors: _pagamento_do_cliente(actors) + "confirmar/", 401, 403, 403, 200),
-    _linha("post", lambda actors: _pagamento_do_cliente(actors) + "cancelar/", 401, 200, 403, 403),
+    _linha("post", lambda actors: _pagamento_do_cliente(actors) + "cancelar/", 401, 200, 403, 200),
     # --- Nuno: horários (N5) ---
     _linha("get", "/api/v1/horarios/", 401, 200, 200, 200),
     _linha("post", "/api/v1/horarios/", 401, 403, 400, 400, corpo={}),

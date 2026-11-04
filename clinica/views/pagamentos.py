@@ -21,14 +21,15 @@ class PagamentoPermission(BasePermission):
         if view.action == "confirmar":
             return p == GESTOR
         if view.action == "cancelar":
-            return p == CLIENTE
+            return p in (CLIENTE, GESTOR)
         return p is not None
 
     def has_object_permission(self, request, view, obj):
         if view.action == "confirmar":
             return papel(request.user) == GESTOR
         if view.action == "cancelar":
-            return obj.consulta.animal.dono_id == request.user.pk
+            # o dono do animal ou o gestor (o veterinário só lê)
+            return papel(request.user) == GESTOR or obj.consulta.animal.dono_id == request.user.pk
         return True
 
 

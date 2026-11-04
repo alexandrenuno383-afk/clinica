@@ -155,7 +155,7 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 | CRUD `/servicos/` | 401 | 403 | 403 | permitido; DELETE usado 409 |
 | `POST /consultas/{id}/pagar/` | 401 | dono ou gestor | 403 | permitido |
 | `GET /pagamentos/` | 401 | os seus | das suas consultas | todos |
-| `POST /pagamentos/{id}/cancelar/` | 401 | pendente próprio | 403 | 403 |
+| `POST /pagamentos/{id}/cancelar/` | 401 | pendente próprio | 403 | pendente de qualquer consulta |
 | `POST /pagamentos/{id}/confirmar/` | 401 | 403 | 403 | pendente de qualquer consulta |
 | `GET /horarios/` | 401 | ativos | os próprios | todos |
 | CRUD `/horarios/` | 401 | 403 | os próprios | todos |
