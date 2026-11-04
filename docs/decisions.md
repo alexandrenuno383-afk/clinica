@@ -97,3 +97,10 @@ EN: one line per decision — what, why, rejected alternative. Grows ficha by fi
 | `PUT` ou `DELETE /consultas/{id}/` | 401 | 405 | 405 | 405 |
 | `GET /linhas-consulta/` | 401 | as suas | as das suas consultas | todas |
 | `POST`/`PATCH`/`DELETE /linhas-consulta/` | 401 | 405 | 405 | 405 |
+
+## M1 · T3 — hardening e CI (Tiago)
+
+- **`schema.yaml` commitado e verificado no CI (`spectacular --validate --fail-on-warn` + `diff`)** — a documentação nunca fica atrás do código e a SPA do M2 gera os tipos a partir dele. Rejeitado: gerar o schema só à mão.
+- **`check --deploy --fail-level WARNING` com `config.settings.prod` no CI, com uma chave aleatória longa** — um aviso de segurança de produção parte o CI. Rejeitado: correr só localmente, ou uma chave curta, que dá sempre o W009.
+- **Um teste percorre todos os serializers e falha se um campo sensível for escrevível** (estado, dinheiro calculado, auditoria, papel e flags do `User`) — um serializer novo fica coberto sem mexer no teste. Rejeitado: rever à mão serializer a serializer.
+- **HSTS de 30 dias com subdomínios e preload, SSL redirect, cookies `Secure`** — tudo no `prod.py`; em dev não, porque o `runserver` não tem HTTPS. Rejeitado: as mesmas settings em todos os ambientes.
