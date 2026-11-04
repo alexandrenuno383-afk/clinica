@@ -138,6 +138,9 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Pagamentos mudam de estado apenas por ações e com `select_for_update`** — serializa pagamento, confirmação e cancelamento concorrentes. Rejeitado: aceitar o estado ou o valor no corpo.
 - **Horários são janelas semanais; sem janelas ativas mantém-se a regra geral 9h–19h** — permite adotar o calendário gradualmente. Rejeitado: tornar obrigatórios horários antes de os veterinários os configurarem.
 - **Sobreposições são rejeitadas e o intervalo é semiaberto `[início, fim)`** — janelas adjacentes podem encostar sem conflito. Rejeitado: proibir horários que começam exatamente quando o anterior termina.
+- **O bloco inteiro da consulta (30 min) tem de caber numa janela ativa** — uma janela até às 12h15 não aceita uma consulta às 12h00. Rejeitado: verificar só a hora de início.
+- **O horário semanal verifica-se ao marcar, ao reagendar e quando o gestor muda o veterinário** — qualquer caminho que mude a agenda respeita a mesma regra. Rejeitado: verificar só no `POST /consultas/`.
+- **O gestor também cancela pagamentos pendentes** — como pede o enunciado ("o dono, se pendente, ou o gestor"); o veterinário só lê. Rejeitado: cancelar só pelo dono.
 - **O seed identifica dados demonstrativos por nomes/códigos estáveis e cria consultas por chave estável** — repetir o comando não multiplica os registos. Rejeitado: dados aleatórios novos em cada execução.
 - **`seed --animais N` cria extras determinísticos em `bulk_create`** — permite preparar conjuntos grandes para o trabalho de investigação. Rejeitado: inserir cada animal extra numa operação individual.
 
