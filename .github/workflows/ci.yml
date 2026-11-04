@@ -41,7 +41,7 @@ jobs:
       # Settings de produção sem avisos (chave longa e aleatória só para este passo)
       - name: check --deploy (prod settings)
         run: |
-          SECRET_KEY="$(python -c 'import secrets;print(secrets.token_urlsafe(50))')" \
+          SECRET_KEY="$(uv run python -c 'import secrets;print(secrets.token_urlsafe(50))')" \
           uv run python manage.py check --deploy --fail-level WARNING
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
