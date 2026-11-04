@@ -14,13 +14,33 @@ PAPEIS = ["anon", "cliente", "veterinario", "gestor"]
 
 def _linha(metodo, url, anon, cliente, veterinario, gestor, corpo=None):
     esperado = dict(zip(PAPEIS, [anon, cliente, veterinario, gestor], strict=True))
-    return pytest.param(metodo, url, esperado, corpo, id=f"{metodo.upper()} {url}")
+    # Num url-função, o id do teste é o docstring da função (ex.: "/utilizadores/{cliente}/")
+    nome = url.__doc__ if callable(url) else url
+    return pytest.param(metodo, url, esperado, corpo, id=f"{metodo.upper()} {nome}")
+
+
+def _utilizador_cliente(actors):
+    """/utilizadores/{cliente}/"""
+    return f"/api/v1/utilizadores/{actors['cliente'].pk}/"
+
+
+def _desativar_outro_cliente(actors):
+    """/utilizadores/{outro_cliente}/desativar/"""
+    return f"/api/v1/utilizadores/{actors['outro_cliente'].pk}/desativar/"
 
 
 MATRIZ = [
     # --- Comum (Bloco 0) ---
     _linha("get", "/api/v1/", 401, 200, 200, 200),
-    # --- Tiago (T1, T2) ---
+    # --- Tiago: autenticação e contas (T1) ---
+    _linha("get", "/api/v1/me/", 401, 200, 200, 200),
+    _linha("put", "/api/v1/me/", 401, 405, 405, 405),
+    _linha("post", "/api/v1/me/password/", 401, 400, 400, 400, corpo={}),
+    _linha("get", "/api/v1/utilizadores/", 401, 403, 403, 200),
+    _linha("get", _utilizador_cliente, 401, 403, 403, 200),
+    _linha("delete", _utilizador_cliente, 401, 403, 403, 405),
+    _linha("post", _desativar_outro_cliente, 401, 403, 403, 200),
+    # --- Tiago: consultas (T2) e registos clínicos (T4) ---
     # --- Nuno (N1, N2, N3) ---
 ]
 
