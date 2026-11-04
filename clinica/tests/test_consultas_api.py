@@ -9,6 +9,7 @@ from django.utils import timezone
 from clinica.factories import (
     AnimalFactory,
     ConsultaFactory,
+    HorarioFactory,
     LinhaConsultaFactory,
     ServicoFactory,
     VeterinarioFactory,
@@ -262,6 +263,35 @@ def test_dono_nao_reagenda_com_menos_de_24h(actors, as_):
         f"{URL}{consulta.pk}/", {"inicio": proximo_horario(30).isoformat()}, format="json"
     )
     assert r.status_code == 400
+
+
+def _so_trabalha_noutro_dia(vet, inicio):
+    """O veterinário passa a ter horário ativo só no dia a seguir ao de `inicio`."""
+    HorarioFactory(veterinario=vet, dia_semana=(timezone.localtime(inicio).weekday() + 1) % 7)
+
+
+def test_reagendar_para_fora_do_horario_do_veterinario_da_400(actors, as_):
+    consulta = _consulta_de(actors)
+    novo = proximo_horario(30)
+    _so_trabalha_noutro_dia(consulta.veterinario, novo)
+    r = as_(actors["cliente"]).patch(
+        f"{URL}{consulta.pk}/", {"inicio": novo.isoformat()}, format="json"
+    )
+    assert r.status_code == 400 and "inicio" in r.json()["errors"]
+    consulta.refresh_from_db()
+    assert consulta.inicio != novo
+
+
+def test_gestor_nao_atribui_a_veterinario_fora_do_horario(actors, as_):
+    consulta = _consulta_de(actors)
+    outro = actors["outro_veterinario"].veterinario
+    _so_trabalha_noutro_dia(outro, consulta.inicio)
+    r = as_(actors["gestor"]).patch(
+        f"{URL}{consulta.pk}/", {"veterinario": outro.pk}, format="json"
+    )
+    assert r.status_code == 400
+    consulta.refresh_from_db()
+    assert consulta.veterinario == actors["veterinario"].veterinario
 
 
 def test_estado_nao_muda_por_patch(actors, as_):

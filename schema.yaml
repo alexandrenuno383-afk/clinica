@@ -541,14 +541,33 @@ paths:
         required: true
       tags:
       - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PagarConsulta'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PagarConsulta'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PagarConsulta'
       security:
       - jwtAuth: []
       - cookieAuth: []
       responses:
         '201':
-          description: Pagamento pendente criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagamento'
+          description: ''
+        '400':
+          description: Dados inválidos (erros por campo, RFC 9457).
         '403':
           description: No response body
+        '404':
+          description: A consulta não existe ou não é visível para quem chama.
         '409':
           description: Estado não permite a operação, ou horário ocupado.
   /api/v1/consultas/{id}/realizar/:
@@ -2013,6 +2032,11 @@ components:
         * `pendente` - Pendente
         * `pago` - Pago
         * `cancelado` - Cancelado
+    PagarConsulta:
+      type: object
+      properties:
+        metodo:
+          $ref: '#/components/schemas/MetodoEnum'
     PaginatedAnimalList:
       type: object
       required:

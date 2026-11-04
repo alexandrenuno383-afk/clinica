@@ -29,6 +29,7 @@ class HorarioViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, HorarioPermission]
     serializer_class = HorarioSerializer
     filterset_class = HorarioFilter
+    search_fields = ["veterinario__nome"]
     ordering_fields = ["dia_semana", "hora_inicio", "hora_fim"]
     ordering = ["dia_semana", "hora_inicio", "id"]
 
