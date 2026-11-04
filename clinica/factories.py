@@ -12,6 +12,7 @@ from accounts.factories import UserFactory
 from .models import (
     Animal,
     Consulta,
+    Horario,
     LinhaConsulta,
     Pagamento,
     RegistoClinico,
@@ -129,3 +130,14 @@ class RegistoClinicoFactory(factory.django.DjangoModelFactory):
     diagnostico = "Saudável"
     tratamento = "Nenhum"
     peso_kg = Decimal("12.40")
+
+
+class HorarioFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Horario
+
+    veterinario = factory.SubFactory(VeterinarioFactory)
+    dia_semana = Horario.DiaSemana.SEGUNDA
+    hora_inicio = time(9, 0)
+    hora_fim = time(17, 0)
+    ativo = True

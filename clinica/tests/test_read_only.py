@@ -16,6 +16,7 @@ import clinica.serializers
 
 # Estados (só mudam pelas ações), dinheiro calculado no servidor, auditoria e papel
 SENSIVEIS = {
+    "dono",
     "estado",
     "total",
     "valor",
@@ -56,6 +57,13 @@ def test_campos_sensiveis_sao_so_de_leitura(classe):
     escreviveis = {
         nome
         for nome, campo in campos.items()
-        if nome in SENSIVEIS and not campo.read_only and (classe.__name__, nome) not in PERMITIDOS
+        if (
+            (
+                nome in SENSIVEIS
+                or (classe.__name__ == "HorarioSerializer" and nome == "veterinario")
+            )
+            and not campo.read_only
+            and (classe.__name__, nome) not in PERMITIDOS
+        )
     }
     assert not escreviveis, f"{classe.__name__}: {sorted(escreviveis)} devem ser read_only"

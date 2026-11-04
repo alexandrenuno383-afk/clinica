@@ -128,3 +128,32 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 | `POST /registos-clinicos/` | 401 | 403 | ✔ nas suas consultas realizadas (senão 409) | 403 |
 | `PATCH /registos-clinicos/{id}/` | 401 | 403 | ✔ os das suas consultas (outros 404) | 403 |
 | `PUT` ou `DELETE /registos-clinicos/{id}/` | 401 | 405 | 405 | 405 |
+
+## M1 · Recursos do Nuno
+
+- **O dono do animal vem do token para clientes e só o gestor o pode alterar** — evita transferências feitas pelo próprio cliente. Rejeitado: aceitar `dono` no corpo de qualquer papel.
+- **Animais com consultas não se apagam (409), arquivam-se** — conserva o histórico clínico e de faturação. Rejeitado: `CASCADE` sobre consultas.
+- **O perfil veterinário cria utilizador, grupo e perfil na mesma transação** — não deixa contas incompletas. Rejeitado: três pedidos separados.
+- **Serviços usados não se apagam (409), desativam-se** — mantém os preços históricos das linhas. Rejeitado: remover o serviço do catálogo com histórico ligado.
+- **Pagamentos mudam de estado apenas por ações e com `select_for_update`** — serializa pagamento, confirmação e cancelamento concorrentes. Rejeitado: aceitar o estado ou o valor no corpo.
+- **Horários são janelas semanais; sem janelas ativas mantém-se a regra geral 9h–19h** — permite adotar o calendário gradualmente. Rejeitado: tornar obrigatórios horários antes de os veterinários os configurarem.
+- **Sobreposições são rejeitadas e o intervalo é semiaberto `[início, fim)`** — janelas adjacentes podem encostar sem conflito. Rejeitado: proibir horários que começam exatamente quando o anterior termina.
+
+### Matriz endpoint × papel — recursos do Nuno
+
+| Endpoint | Anónimo | Cliente | Veterinário | Gestor |
+| --- | --- | --- | --- | --- |
+| `GET /animais/` e detalhe | 401 | os seus | os das suas consultas | todos |
+| `POST/PATCH/DELETE /animais/` | 401 | os seus; com consultas, DELETE 409 | 403 | todos; muda dono |
+| `POST /animais/{id}/arquivar/` | 401 | os seus | 403 | qualquer |
+| `GET /veterinarios/` | 401 | campos públicos | perfil próprio completo | todos |
+| `POST /veterinarios/`, `desativar` | 401 | 403 | 403 | permitido |
+| `PATCH /veterinarios/{id}/` | 401 | 403 | só o perfil próprio | 403 |
+| `GET /servicos/` | 401 | ativos | ativos | todos |
+| CRUD `/servicos/` | 401 | 403 | 403 | permitido; DELETE usado 409 |
+| `POST /consultas/{id}/pagar/` | 401 | dono ou gestor | 403 | permitido |
+| `GET /pagamentos/` | 401 | os seus | das suas consultas | todos |
+| `POST /pagamentos/{id}/cancelar/` | 401 | pendente próprio | 403 | 403 |
+| `POST /pagamentos/{id}/confirmar/` | 401 | 403 | 403 | pendente de qualquer consulta |
+| `GET /horarios/` | 401 | ativos | os próprios | todos |
+| CRUD `/horarios/` | 401 | 403 | os próprios | todos |

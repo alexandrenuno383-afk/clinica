@@ -15,6 +15,7 @@ from core.exceptions import Conflito
 
 from ..models import Consulta, LinhaConsulta, Servico
 from ..permissions import CLIENTE, GESTOR, papel
+from .horarios import veterinario_tem_horario
 
 ABERTURA = time(9, 0)
 ULTIMA_MARCACAO = time(18, 30)  # o último bloco de 30 min acaba às 19h
@@ -80,6 +81,8 @@ def criar_consulta(*, user, animal, veterinario, inicio, linhas, motivo=""):
     _validar_animal(animal, user)
     _validar_veterinario(veterinario)
     validar_inicio(inicio)
+    if not veterinario_tem_horario(veterinario, inicio):
+        raise ValidationError({"inicio": "O veterinário não está disponível nesse horário."})
     if not linhas:
         raise ValidationError({"linhas": "A consulta tem de ter pelo menos um serviço."})
 
