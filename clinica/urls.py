@@ -8,6 +8,7 @@ from rest_framework.routers import DefaultRouter
 
 from .views.animais import AnimalViewSet
 from .views.consultas import ConsultaViewSet, LinhaConsultaViewSet
+from .views.horarios import HorarioViewSet
 from .views.pagamentos import PagamentoViewSet
 from .views.registos import RegistoClinicoViewSet
 from .views.servicos import ServicoViewSet
@@ -27,5 +28,6 @@ router.register("animais", AnimalViewSet, basename="animal")
 router.register("veterinarios", VeterinarioViewSet, basename="veterinario")
 router.register("servicos", ServicoViewSet, basename="servico")
 router.register("pagamentos", PagamentoViewSet, basename="pagamento")
+router.register("horarios", HorarioViewSet, basename="horario")
 
 urlpatterns = router.urls

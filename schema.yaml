@@ -580,6 +580,198 @@ paths:
           description: A consulta não existe ou não é visível para quem chama.
         '409':
           description: Estado não permite a operação, ou horário ocupado.
+  /api/v1/horarios/:
+    get:
+      operationId: v1_horarios_list
+      parameters:
+      - in: query
+        name: ativo
+        schema:
+          type: boolean
+      - in: query
+        name: dia_semana
+        schema:
+          type: integer
+          enum:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+        description: |-
+          * `0` - Segunda-feira
+          * `1` - Terça-feira
+          * `2` - Quarta-feira
+          * `3` - Quinta-feira
+          * `4` - Sexta-feira
+          * `5` - Sábado
+          * `6` - Domingo
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: veterinario
+        schema:
+          type: integer
+      tags:
+      - Horários
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHorarioList'
+          description: ''
+    post:
+      operationId: v1_horarios_create
+      tags:
+      - Horários
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Horario'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Horario'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Horario'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Horario'
+          description: ''
+  /api/v1/horarios/{id}/:
+    get:
+      operationId: v1_horarios_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this horario.
+        required: true
+      tags:
+      - Horários
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Horario'
+          description: ''
+    put:
+      operationId: v1_horarios_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this horario.
+        required: true
+      tags:
+      - Horários
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Horario'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Horario'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Horario'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Horario'
+          description: ''
+    patch:
+      operationId: v1_horarios_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this horario.
+        required: true
+      tags:
+      - Horários
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHorario'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHorario'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHorario'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Horario'
+          description: ''
+    delete:
+      operationId: v1_horarios_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this horario.
+        required: true
+      tags:
+      - Horários
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/linhas-consulta/:
     get:
       operationId: v1_linhas_consulta_list
@@ -1576,6 +1768,24 @@ components:
         * `marcada` - Marcada
         * `realizada` - Realizada
         * `cancelada` - Cancelada
+    DiaSemanaEnum:
+      enum:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      type: integer
+      description: |-
+        * `0` - Segunda-feira
+        * `1` - Terça-feira
+        * `2` - Quarta-feira
+        * `3` - Quinta-feira
+        * `4` - Sexta-feira
+        * `5` - Sábado
+        * `6` - Domingo
     EspecialidadeEnum:
       enum:
       - geral
@@ -1606,6 +1816,34 @@ components:
         * `roedor` - Roedor
         * `reptil` - Réptil
         * `outro` - Outro
+    Horario:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        veterinario:
+          type: integer
+          readOnly: true
+        dia_semana:
+          allOf:
+          - $ref: '#/components/schemas/DiaSemanaEnum'
+          minimum: -2147483648
+          maximum: 2147483647
+        hora_inicio:
+          type: string
+          format: time
+        hora_fim:
+          type: string
+          format: time
+        ativo:
+          type: boolean
+      required:
+      - dia_semana
+      - hora_fim
+      - hora_inicio
+      - id
+      - veterinario
     LinhaConsulta:
       type: object
       properties:
@@ -1821,6 +2059,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Consulta'
+    PaginatedHorarioList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Horario'
     PaginatedLinhaConsultaList:
       type: object
       required:
@@ -2003,6 +2264,28 @@ components:
           maxLength: 255
         veterinario:
           type: integer
+    PatchedHorario:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        veterinario:
+          type: integer
+          readOnly: true
+        dia_semana:
+          allOf:
+          - $ref: '#/components/schemas/DiaSemanaEnum'
+          minimum: -2147483648
+          maximum: 2147483647
+        hora_inicio:
+          type: string
+          format: time
+        hora_fim:
+          type: string
+          format: time
+        ativo:
+          type: boolean
     PatchedMe:
       type: object
       description: 'GET e PATCH de /me/: só o nome e o e-mail se alteram.'
