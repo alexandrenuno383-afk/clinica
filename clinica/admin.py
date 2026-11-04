@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import Animal, Consulta, LinhaConsulta, Pagamento, Servico, Veterinario
+from .models import (
+    Animal,
+    Consulta,
+    LinhaConsulta,
+    Pagamento,
+    RegistoClinico,
+    Servico,
+    Veterinario,
+)
 
 
 @admin.register(Veterinario)
@@ -47,3 +55,10 @@ class PagamentoAdmin(admin.ModelAdmin):
     list_filter = ["estado", "metodo"]
     search_fields = ["referencia"]
     list_select_related = ["consulta"]
+
+
+@admin.register(RegistoClinico)
+class RegistoClinicoAdmin(admin.ModelAdmin):
+    list_display = ["id", "consulta", "autor", "peso_kg", "criado_em"]
+    search_fields = ["diagnostico", "consulta__animal__nome"]
+    list_select_related = ["consulta", "autor"]

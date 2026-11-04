@@ -467,6 +467,146 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/registos-clinicos/:
+    get:
+      operationId: v1_registos_clinicos_list
+      parameters:
+      - in: query
+        name: animal
+        schema:
+          type: integer
+      - in: query
+        name: consulta
+        schema:
+          type: integer
+      - in: query
+        name: criado_antes
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: criado_depois
+        schema:
+          type: string
+          format: date-time
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRegistoClinicoList'
+          description: ''
+    post:
+      operationId: v1_registos_clinicos_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistoClinico'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegistoClinico'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegistoClinico'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistoClinico'
+          description: ''
+        '403':
+          description: No response body
+        '409':
+          description: A consulta não está realizada.
+  /api/v1/registos-clinicos/{id}/:
+    get:
+      operationId: v1_registos_clinicos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this registo clínico.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistoClinico'
+          description: ''
+    patch:
+      operationId: v1_registos_clinicos_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this registo clínico.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRegistoClinico'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRegistoClinico'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRegistoClinico'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistoClinico'
+          description: ''
+        '404':
+          description: No response body
+        '409':
+          description: A consulta não está realizada.
   /api/v1/utilizadores/:
     get:
       operationId: v1_utilizadores_list
@@ -811,6 +951,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LinhaConsulta'
+    PaginatedRegistoClinicoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistoClinico'
     PaginatedUtilizadorList:
       type: object
       required:
@@ -878,6 +1041,44 @@ components:
           items:
             type: string
           readOnly: true
+    PatchedRegistoClinico:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        consulta:
+          type: integer
+        animal:
+          type: integer
+          readOnly: true
+        animal_nome:
+          type: string
+          readOnly: true
+        autor:
+          type: integer
+          readOnly: true
+        autor_nome:
+          type: string
+          readOnly: true
+        diagnostico:
+          type: string
+        tratamento:
+          type: string
+        observacoes:
+          type: string
+        peso_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+        atualizado_em:
+          type: string
+          format: date-time
+          readOnly: true
     Registo:
       type: object
       description: 'POST /auth/registo/: cria uma conta de cliente (sem grupos).'
@@ -908,6 +1109,56 @@ components:
       - nome
       - password
       - username
+    RegistoClinico:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        consulta:
+          type: integer
+        animal:
+          type: integer
+          readOnly: true
+        animal_nome:
+          type: string
+          readOnly: true
+        autor:
+          type: integer
+          readOnly: true
+        autor_nome:
+          type: string
+          readOnly: true
+        diagnostico:
+          type: string
+        tratamento:
+          type: string
+        observacoes:
+          type: string
+        peso_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+        atualizado_em:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - animal
+      - animal_nome
+      - atualizado_em
+      - autor
+      - autor_nome
+      - consulta
+      - criado_em
+      - diagnostico
+      - id
+      - peso_kg
+      - tratamento
     TokenBlacklist:
       type: object
       properties:

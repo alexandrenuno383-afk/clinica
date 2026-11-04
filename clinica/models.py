@@ -219,3 +219,39 @@ class Pagamento(models.Model):
 
     def __str__(self):
         return f"{self.referencia} · {self.valor} € · {self.get_estado_display()}"
+
+
+class RegistoClinico(models.Model):
+    """Ficha clínica de uma consulta realizada: diagnóstico, tratamento e peso.
+
+    Só o veterinário da consulta escreve; o dono lê; ninguém apaga (é histórico clínico).
+    """
+
+    # PROTECT: o registo clínico prende a consulta e o veterinário (não há DELETE)
+    # db_index=False: o índice nomeado em Meta.indexes substitui o índice automático da FK
+    consulta = models.ForeignKey(
+        Consulta, on_delete=models.PROTECT, related_name="registos", db_index=False
+    )
+    autor = models.ForeignKey(
+        Veterinario, on_delete=models.PROTECT, related_name="registos_clinicos"
+    )
+    diagnostico = models.TextField()
+    tratamento = models.TextField()
+    observacoes = models.TextField(blank=True)
+    peso_kg = models.DecimalField(max_digits=6, decimal_places=2)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]
+        verbose_name = "registo clínico"
+        verbose_name_plural = "registos clínicos"
+        constraints = [
+            models.CheckConstraint(condition=Q(peso_kg__gt=0), name="ck_registo_peso_gt_0"),
+        ]
+        indexes = [
+            models.Index(fields=["consulta"], name="ix_registo_consulta"),
+        ]
+
+    def __str__(self):
+        return f"Registo #{self.pk} · consulta #{self.consulta_id}"
