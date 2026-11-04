@@ -28,14 +28,30 @@ def papel(user):
     if user is None or not user.is_authenticated:
         return None
     if not hasattr(user, "_papel"):
-        grupos = set(user.groups.values_list("name", flat=True))
-        if GESTORES in grupos:
-            user._papel = GESTOR
-        elif VETERINARIOS in grupos:
-            user._papel = VETERINARIO
-        else:
-            user._papel = CLIENTE
+        user._papel = papel_dos_grupos(user.groups.values_list("name", flat=True))
     return user._papel
+
+
+def papel_dos_grupos(nomes):
+    """O papel a partir dos nomes dos grupos (o gestor ganha a um veterinário)."""
+    nomes = set(nomes)
+    if GESTORES in nomes:
+        return GESTOR
+    if VETERINARIOS in nomes:
+        return VETERINARIO
+    return CLIENTE
+
+
+def limpar_papel(user):
+    """Esquece o papel em cache (chamar depois de mudar os grupos do user)."""
+    user.__dict__.pop("_papel", None)
+
+
+def _limpar_papel_quando_grupos_mudam(sender, instance, action, **kwargs):
+    # user.groups.add/remove/clear(...) invalida a cache desse objeto user automaticamente.
+    # Se a mudança vier do lado do grupo (group.user_set.add(user)), chamar limpar_papel.
+    if action in ("post_add", "post_remove", "post_clear") and hasattr(instance, "groups"):
+        limpar_papel(instance)
 
 
 def is_gestor(user):

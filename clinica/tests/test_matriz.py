@@ -21,6 +21,16 @@ def _linha(metodo, url, anon, cliente, veterinario, gestor, corpo=None):
     return pytest.param(metodo, url, esperado, corpo, id=f"{metodo.upper()} {nome}")
 
 
+def _utilizador_cliente(actors):
+    """/utilizadores/{cliente}/"""
+    return f"/api/v1/utilizadores/{actors['cliente'].pk}/"
+
+
+def _desativar_outro_cliente(actors):
+    """/utilizadores/{outro_cliente}/desativar/"""
+    return f"/api/v1/utilizadores/{actors['outro_cliente'].pk}/desativar/"
+
+
 def _consulta_do_cliente(actors):
     """/consultas/{do cliente, com o veterinario}/"""
     consulta = ConsultaFactory(
@@ -37,6 +47,14 @@ def _realizar_consulta_do_cliente(actors):
 MATRIZ = [
     # --- Comum (Bloco 0) ---
     _linha("get", "/api/v1/", 401, 200, 200, 200),
+    # --- Tiago: autenticação e contas (T1) ---
+    _linha("get", "/api/v1/me/", 401, 200, 200, 200),
+    _linha("put", "/api/v1/me/", 401, 405, 405, 405),
+    _linha("post", "/api/v1/me/password/", 401, 400, 400, 400, corpo={}),
+    _linha("get", "/api/v1/utilizadores/", 401, 403, 403, 200),
+    _linha("get", _utilizador_cliente, 401, 403, 403, 200),
+    _linha("delete", _utilizador_cliente, 401, 403, 403, 405),
+    _linha("post", _desativar_outro_cliente, 401, 403, 403, 200),
     # --- Tiago: consultas (T2) ---
     _linha("get", "/api/v1/consultas/", 401, 200, 200, 200),
     _linha("post", "/api/v1/consultas/", 401, 400, 403, 400, corpo={}),
