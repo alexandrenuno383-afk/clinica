@@ -154,10 +154,12 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 | `GET /veterinarios/` | 401 | campos públicos | perfil próprio completo | todos |
 | `POST /veterinarios/`, `desativar` | 401 | 403 | 403 | permitido |
 | `PATCH /veterinarios/{id}/` | 401 | 403 | só o perfil próprio | 403 |
+| `PUT` ou `DELETE /veterinarios/{id}/` | 401 | 405 | 405 | 405 |
 | `GET /servicos/` | 401 | ativos | ativos | todos |
 | CRUD `/servicos/` | 401 | 403 | 403 | permitido; DELETE usado 409 |
 | `POST /consultas/{id}/pagar/` | 401 | dono ou gestor | 403 | permitido |
 | `GET /pagamentos/` | 401 | os seus | das suas consultas | todos |
+| `POST`/`PUT`/`PATCH`/`DELETE /pagamentos/` | 401 | 405 | 405 | 405 |
 | `POST /pagamentos/{id}/cancelar/` | 401 | pendente próprio | 403 | pendente de qualquer consulta |
 | `POST /pagamentos/{id}/confirmar/` | 401 | 403 | 403 | pendente de qualquer consulta |
 | `GET /horarios/` | 401 | ativos | os próprios | todos |
