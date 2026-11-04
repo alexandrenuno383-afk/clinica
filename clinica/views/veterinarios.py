@@ -25,14 +25,15 @@ class VeterinarioPermission(BasePermission):
         if view.action == "create":
             return p == GESTOR
         if view.action == "partial_update":
-            return p == VETERINARIO
+            return p in (VETERINARIO, GESTOR)
         if view.action == "desativar":
             return p == GESTOR
         return p is not None
 
     def has_object_permission(self, request, view, obj):
         if view.action == "partial_update":
-            return obj.user_id == request.user.pk
+            # o gestor edita qualquer perfil; o veterinário só o seu
+            return papel(request.user) == GESTOR or obj.user_id == request.user.pk
         return True
 
 
