@@ -1,11 +1,13 @@
 """Regras de acesso, validação e utilização dos horários semanais."""
 
 from datetime import datetime, time
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from clinica.factories import AnimalFactory, HorarioFactory, ServicoFactory
 from clinica.models import Horario
 from clinica.services.horarios import veterinario_tem_horario
+from clinica.views.horarios import HorarioPermission
 
 HORARIOS = "/api/v1/horarios/"
 LISBOA = ZoneInfo("Europe/Lisbon")
@@ -63,6 +65,20 @@ def test_veterinario_nao_edita_horario_de_outro(actors, as_):
     assert resposta.status_code == 404
 
 
+def test_permissao_por_objeto_so_deixa_o_dono_ou_o_gestor_alterar(actors):
+    # A API já dá 404 (o queryset esconde-o); aqui testa-se a 2.ª camada sozinha
+    horario = HorarioFactory(veterinario=actors["outro_veterinario"].veterinario)
+    permissao = HorarioPermission()
+
+    def pode(ator, metodo="PATCH"):
+        pedido = SimpleNamespace(method=metodo, user=actors[ator])
+        return permissao.has_object_permission(pedido, None, horario)
+
+    assert pode("outro_veterinario") and pode("gestor")
+    assert not pode("veterinario") and not pode("cliente")
+    assert pode("veterinario", "GET")
+
+
 def test_cliente_nao_pode_criar_horario(actors, as_):
     resposta = as_(actors["cliente"]).post(
         HORARIOS,
@@ -91,6 +107,13 @@ def test_horario_ativo_cobre_so_a_janela_e_o_dia_definidos(actors):
     assert veterinario_tem_horario(vet, dentro)
     assert not veterinario_tem_horario(vet, no_fim)
     assert not veterinario_tem_horario(vet, outro_dia)
+
+
+def test_o_bloco_de_30_min_tem_de_caber_na_janela(actors):
+    vet = actors["veterinario"].veterinario
+    HorarioFactory(veterinario=vet, hora_inicio=time(9), hora_fim=time(12, 15))
+    assert veterinario_tem_horario(vet, datetime(2026, 11, 2, 11, 30, tzinfo=LISBOA))
+    assert not veterinario_tem_horario(vet, datetime(2026, 11, 2, 12, 0, tzinfo=LISBOA))
 
 
 def test_marcar_fora_do_horario_ativo_da_400(actors, as_):

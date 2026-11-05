@@ -541,14 +541,33 @@ paths:
         required: true
       tags:
       - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PagarConsulta'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PagarConsulta'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PagarConsulta'
       security:
       - jwtAuth: []
       - cookieAuth: []
       responses:
         '201':
-          description: Pagamento pendente criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagamento'
+          description: ''
+        '400':
+          description: Dados inválidos (erros por campo, RFC 9457).
         '403':
           description: No response body
+        '404':
+          description: A consulta não existe ou não é visível para quem chama.
         '409':
           description: Estado não permite a operação, ou horário ocupado.
   /api/v1/consultas/{id}/realizar/:
@@ -668,6 +687,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Horario'
           description: ''
+        '400':
+          description: Dados inválidos ou sobreposição com outro horário ativo.
+        '403':
+          description: No response body
   /api/v1/horarios/{id}/:
     get:
       operationId: v1_horarios_retrieve
@@ -723,6 +746,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Horario'
           description: ''
+        '400':
+          description: Dados inválidos ou sobreposição com outro horário ativo.
+        '403':
+          description: No response body
+        '404':
+          description: O horário não existe ou é de outro veterinário.
     patch:
       operationId: v1_horarios_partial_update
       parameters:
@@ -755,6 +784,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Horario'
           description: ''
+        '400':
+          description: Dados inválidos ou sobreposição com outro horário ativo.
+        '403':
+          description: No response body
+        '404':
+          description: O horário não existe ou é de outro veterinário.
     delete:
       operationId: v1_horarios_destroy
       parameters:
@@ -772,6 +807,10 @@ paths:
       responses:
         '204':
           description: No response body
+        '403':
+          description: No response body
+        '404':
+          description: O horário não existe ou é de outro veterinário.
   /api/v1/linhas-consulta/:
     get:
       operationId: v1_linhas_consulta_list
@@ -2013,6 +2052,11 @@ components:
         * `pendente` - Pendente
         * `pago` - Pago
         * `cancelado` - Cancelado
+    PagarConsulta:
+      type: object
+      properties:
+        metodo:
+          $ref: '#/components/schemas/MetodoEnum'
     PaginatedAnimalList:
       type: object
       required:

@@ -79,6 +79,20 @@ def test_cliente_e_veterinario_so_veem_servicos_ativos(actors, as_):
         assert ativo.pk in ids and inativo.pk not in ids
 
 
+def test_gestor_edita_perfil_e_especialidade_mas_nao_o_ativo(actors, as_):
+    vet = actors["veterinario"].veterinario
+    resposta = as_(actors["gestor"]).patch(
+        f"{VETS}{vet.pk}/",
+        {"telefone": "220000000", "especialidade": "cirurgia", "ativo": False},
+        format="json",
+    )
+    vet.refresh_from_db()
+    assert resposta.status_code == 200
+    assert vet.telefone == "220000000"
+    assert vet.especialidade == Veterinario.Especialidade.CIRURGIA
+    assert vet.ativo  # desativa-se pela ação, não por PATCH
+
+
 def test_veterinario_nao_edita_perfil_de_outro(actors, as_):
     outro = VeterinarioFactory()
     resposta = as_(actors["veterinario"]).patch(

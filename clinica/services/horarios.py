@@ -1,8 +1,12 @@
 """Regras para horários dos veterinários e validação da marcação."""
 
+from datetime import timedelta
+
 from django.utils import timezone
 
 from ..models import Horario, Veterinario
+
+BLOCO = timedelta(minutes=30)  # duração de uma marcação (ver services/consultas.py)
 
 
 def validar_sem_sobreposicao(
@@ -32,8 +36,9 @@ def veterinario_tem_horario(vet: Veterinario, inicio) -> bool:
     if not horarios.exists():
         return True
     local = timezone.localtime(inicio)
+    # O bloco inteiro (30 min) tem de caber na janela, não só a hora de início
     return horarios.filter(
         dia_semana=local.weekday(),
         hora_inicio__lte=local.time(),
-        hora_fim__gt=local.time(),
+        hora_fim__gte=(local + BLOCO).time(),
     ).exists()

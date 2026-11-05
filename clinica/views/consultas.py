@@ -23,12 +23,14 @@ from ..serializers.consultas import (
     ConsultaSerializer,
     LinhaConsultaSerializer,
 )
+from ..serializers.pagamentos import PagamentoSerializer, PagarConsultaSerializer
 from ..services.consultas import (
     alterar_consulta,
     cancelar_consulta,
     criar_consulta,
     realizar_consulta,
 )
+from ..services.pagamentos import pagar_consulta
 
 DINHEIRO = DecimalField(max_digits=10, decimal_places=2)
 
@@ -58,6 +60,8 @@ class ConsultaPermission(BasePermission):
             return p == CLIENTE  # reagendar; o veterinário não altera a marcação
         if view.action == "realizar":
             return p == VETERINARIO and obj.veterinario.user_id == request.user.pk
+        if view.action == "pagar":
+            return p == CLIENTE  # o dono (o queryset do cliente só tem as suas)
         # retrieve e cancelar: quem a vê (o dono ou o veterinário da consulta)
         return True
 
@@ -137,12 +141,8 @@ class ConsultaViewSet(viewsets.ModelViewSet):
         return self._resposta(cancelar_consulta(self.get_object(), user=request.user))
 
     @extend_schema(
-        request=None,
-        responses={
-            201: OpenApiResponse(description="Pagamento pendente criado."),
-            403: None,
-            409: R409,
-        },
+        request=PagarConsultaSerializer,
+        responses={201: PagamentoSerializer, 400: R400, 403: None, 404: R404, 409: R409},
         description=(
             "Cria o pagamento pendente com o total calculado a partir das linhas da consulta."
         ),
@@ -150,15 +150,7 @@ class ConsultaViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"])
     def pagar(self, request, pk=None):
         """O dono da consulta ou o gestor cria o pagamento pendente."""
-        from rest_framework.exceptions import PermissionDenied
-
-        from ..permissions import GESTOR, papel
-        from ..serializers.pagamentos import PagamentoSerializer, PagarConsultaSerializer
-        from ..services.pagamentos import pagar_consulta
-
         consulta = self.get_object()
-        if papel(request.user) != GESTOR and consulta.animal.dono_id != request.user.pk:
-            raise PermissionDenied("Só o dono da consulta ou o gestor pode pagar.")
         dados = PagarConsultaSerializer(data=request.data)
         dados.is_valid(raise_exception=True)
         pagamento = pagar_consulta(consulta, metodo=dados.validated_data["metodo"])

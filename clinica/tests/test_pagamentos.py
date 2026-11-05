@@ -79,6 +79,15 @@ def test_cliente_cancela_pagamento_pendente(actors, as_):
     assert pagamento.estado == Pagamento.Estado.CANCELADO
 
 
+def test_gestor_cancela_pagamento_pendente_e_veterinario_nao(actors, as_):
+    pagamento = PagamentoFactory(consulta=_consulta_realizada(actors))
+    url = f"{PAGAMENTOS}{pagamento.pk}/cancelar/"
+    assert as_(actors["veterinario"]).post(url).status_code == 403
+    assert as_(actors["gestor"]).post(url).status_code == 200
+    pagamento.refresh_from_db()
+    assert pagamento.estado == Pagamento.Estado.CANCELADO
+
+
 def test_cancelar_pagamento_pago_da_409(actors, as_):
     pagamento = PagamentoFactory(
         consulta=_consulta_realizada(actors),

@@ -140,6 +140,8 @@ class Command(BaseCommand):
                     dono=dono, nome=nome, especie=especies[index % 2], raca="Mestiço"
                 )
             result.append(animal)
+        # Um animal arquivado, para a demonstração ter animais nos dois estados
+        Animal.objects.filter(dono=clients[2], nome="Nina").update(arquivado=True)
         return result
 
     def _extra_animals(self, clients, count):
@@ -166,6 +168,7 @@ class Command(BaseCommand):
             Consulta.Estado.REALIZADA,
             Consulta.Estado.REALIZADA,
             Consulta.Estado.CANCELADA,
+            Consulta.Estado.REALIZADA,  # 5.º animal = da cliente.sofia (todos têm consultas)
         ]
         base_day = timezone.localdate() + timedelta(days=7)
         for index, estado in enumerate(estados):
