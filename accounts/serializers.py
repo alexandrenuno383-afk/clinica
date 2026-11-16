@@ -7,11 +7,18 @@ serializers aceita `groups`, `is_staff`, `is_superuser` ou `is_active` no corpo.
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from clinica.permissions import papel, papel_dos_grupos
 
 User = get_user_model()
+
+# No OpenAPI o papel é um enum (e não uma string qualquer): a SPA recebe o tipo
+# 'cliente' | 'veterinario' | 'gestor' gerado, sem o escrever à mão.
+PapelField = extend_schema_field(
+    serializers.ChoiceField(choices=["cliente", "veterinario", "gestor"])
+)
 
 
 def _partir_nome(nome):
@@ -42,7 +49,8 @@ class MeSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "nome", "email", "papel", "groups"]
         read_only_fields = ["id", "username", "papel", "groups"]
 
-    def get_papel(self, obj) -> str:
+    @PapelField
+    def get_papel(self, obj):
         return papel(obj)
 
     def validate_email(self, value):
@@ -112,6 +120,7 @@ class UtilizadorSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "nome", "email", "papel", "is_active", "date_joined"]
         read_only_fields = fields
 
-    def get_papel(self, obj) -> str:
+    @PapelField
+    def get_papel(self, obj):
         # Usa os grupos do prefetch_related (sem uma query por utilizador)
         return papel_dos_grupos(g.name for g in obj.groups.all())

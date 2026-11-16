@@ -672,7 +672,7 @@ export interface components {
             nome?: string;
             /** Email address */
             email?: string;
-            papel: $Read<string>;
+            papel: $Read<components["schemas"]["PapelEnum"]>;
             groups: $Read<string[]>;
         };
         /**
@@ -847,6 +847,13 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Veterinario"][];
         };
+        /**
+         * @description * `cliente` - cliente
+         *     * `veterinario` - veterinario
+         *     * `gestor` - gestor
+         * @enum {string}
+         */
+        PapelEnum: "cliente" | "veterinario" | "gestor";
         PatchedAnimal: {
             id?: $Read<number>;
             dono?: $Read<number>;
@@ -885,7 +892,7 @@ export interface components {
             nome?: string;
             /** Email address */
             email?: string;
-            papel?: $Read<string>;
+            papel?: $Read<components["schemas"]["PapelEnum"]>;
             groups?: $Read<string[]>;
         };
         PatchedRegistoClinico: {
@@ -984,7 +991,7 @@ export interface components {
              * Format: email
              */
             email: $Read<string>;
-            papel: $Read<string>;
+            papel: $Read<components["schemas"]["PapelEnum"]>;
             /**
              * Active
              * @description Designates whether this user should be treated as active. Unselect this instead of deleting accounts.

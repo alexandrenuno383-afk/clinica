@@ -1954,7 +1954,8 @@ components:
           - type: string
             maxLength: 0
         papel:
-          type: string
+          allOf:
+          - $ref: '#/components/schemas/PapelEnum'
           readOnly: true
         groups:
           type: array
@@ -2264,6 +2265,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Veterinario'
+    PapelEnum:
+      enum:
+      - cliente
+      - veterinario
+      - gestor
+      type: string
+      description: |-
+        * `cliente` - cliente
+        * `veterinario` - veterinario
+        * `gestor` - gestor
     PatchedAnimal:
       type: object
       properties:
@@ -2354,7 +2365,8 @@ components:
           - type: string
             maxLength: 0
         papel:
-          type: string
+          allOf:
+          - $ref: '#/components/schemas/PapelEnum'
           readOnly: true
         groups:
           type: array
@@ -2617,7 +2629,8 @@ components:
           readOnly: true
           title: Email address
         papel:
-          type: string
+          allOf:
+          - $ref: '#/components/schemas/PapelEnum'
           readOnly: true
         is_active:
           type: boolean

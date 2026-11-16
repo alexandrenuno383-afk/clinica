@@ -7,6 +7,8 @@ import type { components, Readable, Writable } from '@/api/schema'
 type Schemas = components['schemas']
 
 export type Me = Readable<Schemas['Me']>
+// 'cliente' | 'veterinario' | 'gestor'
+export type Papel = Schemas['PapelEnum']
 export type Animal = Readable<Schemas['Animal']>
 export type Veterinario = Readable<Schemas['Veterinario']>
 export type Servico = Readable<Schemas['Servico']>
