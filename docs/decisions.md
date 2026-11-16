@@ -187,3 +187,11 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Nova consulta numa só chamada** — `POST /consultas/` com as `linhas`; a API cria tudo numa transação, por isso não há consultas a meio. Os erros das linhas chegam como `{"linhas": {"0": {"quantidade": [...]}}}` e aparecem ao lado da linha certa (`linhas.0.quantidade`). O 409 (horário ocupado) é uma mensagem geral com o `detail` da API. O total no formulário é só uma estimativa; o que conta é o da API.
 - **Botões só a quem pode, a API decide** — «Marcar como realizada» ao veterinário (que só recebe as suas consultas) e ao gestor; «Cancelar» a quem vê a consulta marcada, desligado para o cliente a menos de 24 h, com a regra escrita. Os 400 e 409 das ações aparecem com a mensagem da API.
 - **Datas: `datetime-local` em hora local, enviado em UTC** — `new Date(valor).toISOString()`; a API guarda em UTC e valida o horário na hora de Lisboa.
+
+## M2 · Ecrã do Tiago — registos clínicos
+
+- **Escreve-se a partir da consulta** — «Escrever registo» aparece ao veterinário no detalhe de uma consulta realizada e na lista filtrada por essa consulta (`/registos/novo?consulta=7`); não há um `<select>` de consultas, porque o veterinário só pode escrever nas suas e só nas realizadas. Rejeitado: escolher a consulta no formulário (muitas opções inválidas).
+- **Consulta não realizada: aviso antes e 409 depois** — o formulário lê a consulta e, se não estiver realizada, explica a regra e desliga o botão; se o estado mudar entretanto, o 409 da API aparece com o `detail` e uma ligação para a consulta.
+- **O dono e o gestor só leem** — a interface só mostra «Escrever»/«Corrigir» ao veterinário (que só recebe os registos das suas consultas); a API devolve 403 ao PATCH do gestor e do dono.
+- **Peso com vírgula** — o campo aceita «12,5» (como se escreve em PT) e envia o decimal `"12.5"`; o mínimo (0,01) valida-o a API e o erro aparece ao lado do campo.
+- **Um formulário para escrever e corrigir** — `/registos/novo` faz `POST` e `/registos/:id/editar` faz `PATCH` com o que está gravado; a consulta de um registo não muda (é só de leitura na API).
