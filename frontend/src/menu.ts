@@ -1,0 +1,21 @@
+import type { RouteLocationRaw } from 'vue-router'
+import type { Papel } from '@/types'
+
+export interface ItemMenu {
+  label: string
+  to: RouteLocationRaw
+  /** Papéis que veem o item; sem a lista, todos os que têm sessão. */
+  papeis?: Papel[]
+}
+
+/**
+ * Itens do menu, por ordem. Cada ecrã novo acrescenta aqui a sua linha (e a rota
+ * em router/index.ts com os mesmos `papeis` no meta, para o guard também recusar).
+ */
+export const MENU: ItemMenu[] = [{ label: 'Início', to: { name: 'inicio' } }]
+
+/** Os itens que um papel vê. A interface esconde; quem recusa é sempre a API. */
+export function menuPara(papel: Papel | null): ItemMenu[] {
+  if (!papel) return []
+  return MENU.filter((item) => !item.papeis || item.papeis.includes(papel))
+}

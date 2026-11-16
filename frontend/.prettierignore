@@ -1,0 +1,2 @@
+# Gerado por `npm run gen:api` a partir de ../schema.yaml
+src/api/schema.d.ts

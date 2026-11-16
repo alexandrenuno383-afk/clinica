@@ -1,0 +1,57 @@
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import type { Papel } from '@/types'
+import InicioView from '@/views/InicioView.vue'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Rota sem sessão (login, 404). Por omissão TODAS as rotas são privadas. */
+    public?: boolean
+    /** Só estes papéis abrem o ecrã (a API recusa na mesma; isto só evita um ecrã vazio). */
+    papeis?: Papel[]
+  }
+}
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    { path: '/', name: 'inicio', component: InicioView },
+    {
+      path: '/login',
+      name: 'login',
+      meta: { public: true },
+      component: () => import('@/views/LoginView.vue'),
+    },
+    {
+      path: '/sem-permissao',
+      name: 'sem-permissao',
+      component: () => import('@/views/SemPermissaoView.vue'),
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'nao-encontrado',
+      meta: { public: true },
+      component: () => import('@/views/NaoEncontradoView.vue'),
+    },
+  ],
+})
+
+/**
+ * Guard global: privado por omissão (esquecer o meta numa rota nova não a deixa aberta).
+ * Sem sessão → /login?next=<rota pedida>; com sessão mas sem o papel → /sem-permissao.
+ */
+export function guard(to: RouteLocationNormalized) {
+  const auth = useAuthStore()
+  if (to.meta.public) {
+    return to.name === 'login' && auth.isLoggedIn ? { name: 'inicio' } : true
+  }
+  if (!auth.isLoggedIn) return { name: 'login', query: { next: to.fullPath } }
+  if (to.meta.papeis && !(auth.papel && to.meta.papeis.includes(auth.papel))) {
+    return { name: 'sem-permissao' }
+  }
+  return true
+}
+
+router.beforeEach(guard)
+
+export default router
