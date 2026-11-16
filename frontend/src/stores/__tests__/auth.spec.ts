@@ -34,14 +34,20 @@ describe('auth store', () => {
     expect(auth.user).toEqual(maria)
     expect(auth.isCliente).toBe(true)
     expect(auth.isGestor).toBe(false)
-    expect(await calls[0]!.json()).toEqual({ username: 'cliente.maria', password: 'demo-pass-2026' })
+    expect(await calls[0]!.json()).toEqual({
+      username: 'cliente.maria',
+      password: 'demo-pass-2026',
+    })
     // O login não leva Bearer; o /me/ já leva o access novo
     expect(calls[0]!.headers.get('Authorization')).toBeNull()
     expect(calls[1]!.headers.get('Authorization')).toBe('Bearer A1')
   })
 
   it('o papel vem do campo papel do /me/', async () => {
-    stubFetch({ ...loginRoutes(), 'GET /api/v1/me/': () => json(200, { ...maria, papel: 'gestor' }) })
+    stubFetch({
+      ...loginRoutes(),
+      'GET /api/v1/me/': () => json(200, { ...maria, papel: 'gestor' }),
+    })
     const auth = useAuthStore()
     await auth.login('gestor', 'demo-pass-2026')
     expect(auth.isGestor).toBe(true)

@@ -28,7 +28,12 @@ describe('StateView', () => {
   })
 
   it('empty: mostra o texto de vazio', () => {
-    const w = montar({ loading: false, error: null, empty: true, emptyText: 'Ainda sem consultas.' })
+    const w = montar({
+      loading: false,
+      error: null,
+      empty: true,
+      emptyText: 'Ainda sem consultas.',
+    })
     expect(w.text()).toBe('Ainda sem consultas.')
     expect(w.find('.dados').exists()).toBe(false)
   })
