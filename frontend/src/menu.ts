@@ -17,6 +17,8 @@ export const MENU: ItemMenu[] = [
   // F1 (Tiago): consultas
   { label: 'Consultas', to: { name: 'consultas' } },
   { label: 'Nova consulta', to: { name: 'consulta-nova' }, papeis: ['cliente', 'gestor'] },
+  // Ecrã do Tiago: registos clínicos (o veterinário escreve; o dono e o gestor leem)
+  { label: 'Registos clínicos', to: { name: 'registos' } },
 ]
 
 /** Os itens que um papel vê. A interface esconde; quem recusa é sempre a API. */
