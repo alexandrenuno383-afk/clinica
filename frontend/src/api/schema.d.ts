@@ -667,10 +667,13 @@ export interface components {
         /** @description GET e PATCH de /me/: só o nome e o e-mail se alteram. */
         Me: {
             id: $Read<number>;
-            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            /**
+             * Utilizador
+             * @description Obrigatório. 150 carateres ou menos. Apenas letras, dígitos @/./+/-/_.
+             */
             username: $Read<string>;
             nome?: string;
-            /** Email address */
+            /** Endereço de email */
             email?: string;
             papel: $Read<components["schemas"]["PapelEnum"]>;
             groups: $Read<string[]>;
@@ -887,10 +890,13 @@ export interface components {
         /** @description GET e PATCH de /me/: só o nome e o e-mail se alteram. */
         PatchedMe: {
             id?: $Read<number>;
-            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            /**
+             * Utilizador
+             * @description Obrigatório. 150 carateres ou menos. Apenas letras, dígitos @/./+/-/_.
+             */
             username?: $Read<string>;
             nome?: string;
-            /** Email address */
+            /** Endereço de email */
             email?: string;
             papel?: $Read<components["schemas"]["PapelEnum"]>;
             groups?: $Read<string[]>;
@@ -934,10 +940,13 @@ export interface components {
         };
         /** @description POST /auth/registo/: cria uma conta de cliente (sem grupos). */
         Registo: {
-            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            /**
+             * Utilizador
+             * @description Obrigatório. 150 carateres ou menos. Apenas letras, dígitos @/./+/-/_.
+             */
             username: string;
             nome: $Write<string>;
-            /** Email address */
+            /** Endereço de email */
             email: string;
             password: $Write<string>;
         };
@@ -983,21 +992,27 @@ export interface components {
         /** @description Lista do gestor: tudo só de leitura (as alterações são por ações). */
         Utilizador: {
             id: $Read<number>;
-            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            /**
+             * Utilizador
+             * @description Obrigatório. 150 carateres ou menos. Apenas letras, dígitos @/./+/-/_.
+             */
             username: $Read<string>;
             nome: $Read<string>;
             /**
-             * Email address
+             * Endereço de email
              * Format: email
              */
             email: $Read<string>;
             papel: $Read<components["schemas"]["PapelEnum"]>;
             /**
-             * Active
-             * @description Designates whether this user should be treated as active. Unselect this instead of deleting accounts.
+             * Ativo
+             * @description Defina se este utilizador deva ser tratado como ativo. Não selecione em vez de remover as contas.
              */
             is_active: $Read<boolean>;
-            /** Format: date-time */
+            /**
+             * Data de registo
+             * Format: date-time
+             */
             date_joined: $Read<string>;
         };
         Veterinario: {
@@ -2492,7 +2507,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A unique integer value identifying this user. */
+                /** @description A unique integer value identifying this utilizador. */
                 id: number;
             };
             cookie?: never;
@@ -2514,7 +2529,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A unique integer value identifying this user. */
+                /** @description A unique integer value identifying this utilizador. */
                 id: number;
             };
             cookie?: never;
