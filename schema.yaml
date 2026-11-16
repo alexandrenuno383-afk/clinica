@@ -1165,6 +1165,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/RegistoClinico'
           description: ''
+        '400':
+          description: Dados inválidos (erros por campo, RFC 9457).
         '403':
           description: No response body
         '409':
@@ -1223,6 +1225,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/RegistoClinico'
           description: ''
+        '400':
+          description: Dados inválidos (erros por campo, RFC 9457).
+        '403':
+          description: No response body
         '404':
           description: No response body
         '409':

@@ -16,6 +16,7 @@ from ..permissions import VETERINARIO, papel, queryset_por_papel
 from ..serializers.registos import RegistoClinicoSerializer
 from ..services.registos import atualizar_registo, criar_registo
 
+R400 = OpenApiResponse(description="Dados inválidos (erros por campo, RFC 9457).")
 R409 = OpenApiResponse(description="A consulta não está realizada.")
 
 
@@ -44,8 +45,13 @@ class RegistoClinicoFilter(django_filters.FilterSet):
 
 
 @extend_schema_view(
-    create=extend_schema(responses={201: RegistoClinicoSerializer, 403: None, 409: R409}),
-    partial_update=extend_schema(responses={200: RegistoClinicoSerializer, 404: None, 409: R409}),
+    # O 400 (erros por campo) faltava no schema do M1: a SPA mostra-o ao lado de cada campo
+    create=extend_schema(
+        responses={201: RegistoClinicoSerializer, 400: R400, 403: None, 409: R409}
+    ),
+    partial_update=extend_schema(
+        responses={200: RegistoClinicoSerializer, 400: R400, 403: None, 404: None, 409: R409}
+    ),
 )
 class RegistoClinicoViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, RegistoClinicoPermission]
