@@ -47,3 +47,28 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           ALLOWED_HOSTS: clinica.example
       - run: uv run pytest
+
+  # SPA (M2): mesmas verificações que antes de cada commit, mais o build de produção
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # O schema.d.ts commitado tem de ser o que o schema.yaml gera (nenhum tipo à mão)
+      - name: Typed client up to date
+        run: |
+          npx openapi-typescript ../schema.yaml -o /tmp/schema.d.ts --read-write-markers
+          diff -u src/api/schema.d.ts /tmp/schema.d.ts
+      - run: npm run type-check
+      # O lint corre com --fix: se mudar algum ficheiro, o código commitado não estava limpo
+      - run: npm run lint && git diff --exit-code
+      - run: npm run test:unit -- --run
+      - run: npm run build
