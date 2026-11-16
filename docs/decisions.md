@@ -180,3 +180,10 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **CORS em desenvolvimento, a mesma origem em produção** — em dev a SPA chama `VITE_API_URL` (`http://localhost:8000`) e a API autoriza só `http://localhost:5173` (`CORS_ALLOWED_ORIGINS`, já do M1). Sem `VITE_API_URL` o cliente usa caminhos relativos, que é o que o Nginx serve em produção (SPA e `/api/` na mesma origem, sem CORS). Rejeitado: proxy do Vite (só existe no `npm run dev` e esconde problemas de CORS).
 - **Menu por papel num só sítio (`src/menu.ts`)** — cada ecrã acrescenta uma linha com os papéis que o veem, igual ao `meta.papeis` da rota.
 - **Sem biblioteca de UI** — CSS simples em `main.css`; a aparência não é avaliada e cada dependência é mais uma coisa a explicar na defesa.
+
+## M2 · F1 — consultas na SPA (Tiago)
+
+- **Uma lista para os três papéis** — `/consultas` mostra o que a API devolve (o cliente as dos seus animais, o veterinário as suas, o gestor todas); só muda o título e o botão «Nova consulta» (cliente e gestor, os que a API deixa criar). Rejeitado: ecrãs por papel (o filtro já está na API, que é quem decide).
+- **Nova consulta numa só chamada** — `POST /consultas/` com as `linhas`; a API cria tudo numa transação, por isso não há consultas a meio. Os erros das linhas chegam como `{"linhas": {"0": {"quantidade": [...]}}}` e aparecem ao lado da linha certa (`linhas.0.quantidade`). O 409 (horário ocupado) é uma mensagem geral com o `detail` da API. O total no formulário é só uma estimativa; o que conta é o da API.
+- **Botões só a quem pode, a API decide** — «Marcar como realizada» ao veterinário (que só recebe as suas consultas) e ao gestor; «Cancelar» a quem vê a consulta marcada, desligado para o cliente a menos de 24 h, com a regra escrita. Os 400 e 409 das ações aparecem com a mensagem da API.
+- **Datas: `datetime-local` em hora local, enviado em UTC** — `new Date(valor).toISOString()`; a API guarda em UTC e valida o horário na hora de Lisboa.

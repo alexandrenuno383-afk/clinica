@@ -90,7 +90,8 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
 ]
 
-LANGUAGE_CODE = "en-us"
+# Mensagens de validação do Django e do DRF em português (a SPA mostra-as ao lado dos campos)
+LANGUAGE_CODE = "pt-pt"
 # Guarda-se em UTC (USE_TZ); as regras de horário (9h–19h) usam a hora de Lisboa
 TIME_ZONE = "Europe/Lisbon"
 USE_I18N = True

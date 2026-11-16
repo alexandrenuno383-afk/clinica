@@ -32,6 +32,17 @@ describe('ApiError (RFC 9457)', () => {
     })
   })
 
+  it('aceita as linhas filhas como objeto indexado (o formato real do DRF)', () => {
+    // POST /consultas/ com {"linhas": [{"servico": 4, "quantidade": 0}]} devolve isto:
+    const err = new ApiError(400, {
+      status: 400,
+      errors: { linhas: { '0': { quantidade: ['Certifique-se de que este valor é ≥ 1.'] } } },
+    })
+    expect(err.fieldErrors).toEqual({
+      'linhas.0.quantidade': ['Certifique-se de que este valor é ≥ 1.'],
+    })
+  })
+
   it('cai no title e depois no status quando falta o detail', () => {
     expect(new ApiError(404, { title: 'Not Found', status: 404 }).message).toBe('Not Found')
     expect(new ApiError(502, null).message).toBe('HTTP 502')

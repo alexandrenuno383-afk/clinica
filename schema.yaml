@@ -1463,7 +1463,7 @@ paths:
         name: id
         schema:
           type: integer
-        description: A unique integer value identifying this user.
+        description: A unique integer value identifying this utilizador.
         required: true
       tags:
       - v1
@@ -1487,7 +1487,7 @@ paths:
         name: id
         schema:
           type: integer
-        description: A unique integer value identifying this user.
+        description: A unique integer value identifying this utilizador.
         required: true
       tags:
       - v1
@@ -1940,13 +1940,14 @@ components:
         username:
           type: string
           readOnly: true
-          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
-            only.
+          title: Utilizador
+          description: Obrigatório. 150 carateres ou menos. Apenas letras, dígitos
+            @/./+/-/_.
         nome:
           type: string
           maxLength: 150
         email:
-          title: Email address
+          title: Endereço de email
           oneOf:
           - type: string
             format: email
@@ -1961,6 +1962,7 @@ components:
           type: array
           items:
             type: string
+            title: Nome
           readOnly: true
       required:
       - groups
@@ -2351,13 +2353,14 @@ components:
         username:
           type: string
           readOnly: true
-          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
-            only.
+          title: Utilizador
+          description: Obrigatório. 150 carateres ou menos. Apenas letras, dígitos
+            @/./+/-/_.
         nome:
           type: string
           maxLength: 150
         email:
-          title: Email address
+          title: Endereço de email
           oneOf:
           - type: string
             format: email
@@ -2372,6 +2375,7 @@ components:
           type: array
           items:
             type: string
+            title: Nome
           readOnly: true
     PatchedRegistoClinico:
       type: object
@@ -2468,8 +2472,9 @@ components:
       properties:
         username:
           type: string
-          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
-            only.
+          title: Utilizador
+          description: Obrigatório. 150 carateres ou menos. Apenas letras, dígitos
+            @/./+/-/_.
           pattern: ^[\w.@+-]+$
           maxLength: 150
         nome:
@@ -2477,7 +2482,7 @@ components:
           writeOnly: true
           maxLength: 150
         email:
-          title: Email address
+          title: Endereço de email
           oneOf:
           - type: string
             format: email
@@ -2618,8 +2623,9 @@ components:
         username:
           type: string
           readOnly: true
-          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
-            only.
+          title: Utilizador
+          description: Obrigatório. 150 carateres ou menos. Apenas letras, dígitos
+            @/./+/-/_.
         nome:
           type: string
           readOnly: true
@@ -2627,7 +2633,7 @@ components:
           type: string
           format: email
           readOnly: true
-          title: Email address
+          title: Endereço de email
         papel:
           allOf:
           - $ref: '#/components/schemas/PapelEnum'
@@ -2635,13 +2641,14 @@ components:
         is_active:
           type: boolean
           readOnly: true
-          title: Active
-          description: Designates whether this user should be treated as active. Unselect
-            this instead of deleting accounts.
+          title: Ativo
+          description: Defina se este utilizador deva ser tratado como ativo. Não
+            selecione em vez de remover as contas.
         date_joined:
           type: string
           format: date-time
           readOnly: true
+          title: Data de registo
       required:
       - date_joined
       - email

@@ -22,6 +22,26 @@ const router = createRouter({
       meta: { public: true },
       component: () => import('@/views/LoginView.vue'),
     },
+    // F1 (Tiago): consultas
+    {
+      path: '/consultas',
+      name: 'consultas',
+      component: () => import('@/views/consultas/ConsultasView.vue'),
+    },
+    {
+      // A API recusa o veterinário (403); o guard evita-lhe o formulário vazio
+      path: '/consultas/nova',
+      name: 'consulta-nova',
+      meta: { papeis: ['cliente', 'gestor'] },
+      component: () => import('@/views/consultas/NovaConsultaView.vue'),
+    },
+    {
+      // Só ids numéricos; /consultas/abc cai no 404
+      path: '/consultas/:id(\\d+)',
+      name: 'consulta',
+      props: (route) => ({ id: Number(route.params.id) }),
+      component: () => import('@/views/consultas/ConsultaDetalheView.vue'),
+    },
     {
       path: '/sem-permissao',
       name: 'sem-permissao',

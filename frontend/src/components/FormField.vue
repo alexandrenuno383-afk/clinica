@@ -15,7 +15,11 @@ const errosId = `${id}-erros`
 <template>
   <div class="field" :class="{ invalid: errors?.length }">
     <label :for="id">{{ label }}</label>
-    <slot :id="id" :invalid="!!errors?.length" :described-by="errors?.length ? errosId : undefined" />
+    <slot
+      :id="id"
+      :invalid="!!errors?.length"
+      :described-by="errors?.length ? errosId : undefined"
+    />
     <ul v-if="errors?.length" :id="errosId" class="field-errors error" role="alert">
       <li v-for="msg in errors" :key="msg">{{ msg }}</li>
     </ul>

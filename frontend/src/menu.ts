@@ -12,7 +12,12 @@ export interface ItemMenu {
  * Itens do menu, por ordem. Cada ecrã novo acrescenta aqui a sua linha (e a rota
  * em router/index.ts com os mesmos `papeis` no meta, para o guard também recusar).
  */
-export const MENU: ItemMenu[] = [{ label: 'Início', to: { name: 'inicio' } }]
+export const MENU: ItemMenu[] = [
+  { label: 'Início', to: { name: 'inicio' } },
+  // F1 (Tiago): consultas
+  { label: 'Consultas', to: { name: 'consultas' } },
+  { label: 'Nova consulta', to: { name: 'consulta-nova' }, papeis: ['cliente', 'gestor'] },
+]
 
 /** Os itens que um papel vê. A interface esconde; quem recusa é sempre a API. */
 export function menuPara(papel: Papel | null): ItemMenu[] {
