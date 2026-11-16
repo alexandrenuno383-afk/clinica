@@ -136,6 +136,18 @@ function cancelar() {
           </span>
         </template>
         <!-- N2 (Nuno): o botão «Pagar» (só em consultas realizadas) entra aqui -->
+        <template v-if="data.estado === 'realizada'">
+          <RouterLink class="registos" :to="{ name: 'registos', query: { consulta: data.id } }">
+            Registos clínicos
+          </RouterLink>
+          <RouterLink
+            v-if="auth.isVeterinario"
+            class="escrever-registo"
+            :to="{ name: 'registo-novo', query: { consulta: data.id } }"
+          >
+            Escrever registo
+          </RouterLink>
+        </template>
       </section>
       <p v-if="sucesso" class="ok" role="status">{{ sucesso }}</p>
       <p v-if="erroAcao" class="error" role="alert">{{ erroAcao }}</p>

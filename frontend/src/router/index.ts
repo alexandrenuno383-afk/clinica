@@ -42,6 +42,32 @@ const router = createRouter({
       props: (route) => ({ id: Number(route.params.id) }),
       component: () => import('@/views/consultas/ConsultaDetalheView.vue'),
     },
+    // Ecrã do Tiago: registos clínicos
+    {
+      path: '/registos',
+      name: 'registos',
+      component: () => import('@/views/registos/RegistosView.vue'),
+    },
+    {
+      // ?consulta=<id>: a consulta realizada a que o registo pertence
+      path: '/registos/novo',
+      name: 'registo-novo',
+      meta: { papeis: ['veterinario'] },
+      component: () => import('@/views/registos/RegistoFormView.vue'),
+    },
+    {
+      path: '/registos/:id(\\d+)',
+      name: 'registo',
+      props: (route) => ({ id: Number(route.params.id) }),
+      component: () => import('@/views/registos/RegistoDetalheView.vue'),
+    },
+    {
+      path: '/registos/:id(\\d+)/editar',
+      name: 'registo-editar',
+      meta: { papeis: ['veterinario'] },
+      props: (route) => ({ id: Number(route.params.id) }),
+      component: () => import('@/views/registos/RegistoFormView.vue'),
+    },
     {
       path: '/sem-permissao',
       name: 'sem-permissao',

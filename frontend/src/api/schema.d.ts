@@ -2217,6 +2217,13 @@ export interface operations {
                     "application/json": components["schemas"]["RegistoClinico"];
                 };
             };
+            /** @description Dados inválidos (erros por campo, RFC 9457). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description No response body */
             403: {
                 headers: {
@@ -2280,6 +2287,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RegistoClinico"];
                 };
+            };
+            /** @description Dados inválidos (erros por campo, RFC 9457). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description No response body */
             404: {
