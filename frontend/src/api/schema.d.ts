@@ -657,6 +657,16 @@ export interface components {
             hora_fim: string;
             ativo?: boolean;
         };
+        /** @description Forma de escrita OpenAPI; o veterinário é opcional para quem cria o próprio. */
+        HorarioEscrita: {
+            veterinario?: number;
+            dia_semana: components["schemas"]["DiaSemanaEnum"];
+            /** Format: time */
+            hora_inicio: string;
+            /** Format: time */
+            hora_fim: string;
+            ativo?: boolean;
+        };
         LinhaConsulta: {
             id: $Read<number>;
             consulta: $Read<number>;
@@ -882,9 +892,9 @@ export interface components {
             motivo?: string;
             veterinario?: number;
         };
-        PatchedHorario: {
-            id?: $Read<number>;
-            veterinario?: $Read<number>;
+        /** @description Forma de escrita OpenAPI; o veterinário é opcional para quem cria o próprio. */
+        PatchedHorarioEscrita: {
+            veterinario?: number;
             dia_semana?: components["schemas"]["DiaSemanaEnum"];
             /** Format: time */
             hora_inicio?: string;
@@ -1718,9 +1728,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Horario"];
-                "application/x-www-form-urlencoded": components["schemas"]["Horario"];
-                "multipart/form-data": components["schemas"]["Horario"];
+                "application/json": components["schemas"]["HorarioEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["HorarioEscrita"];
+                "multipart/form-data": components["schemas"]["HorarioEscrita"];
             };
         };
         responses: {
@@ -1782,9 +1792,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Horario"];
-                "application/x-www-form-urlencoded": components["schemas"]["Horario"];
-                "multipart/form-data": components["schemas"]["Horario"];
+                "application/json": components["schemas"]["HorarioEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["HorarioEscrita"];
+                "multipart/form-data": components["schemas"]["HorarioEscrita"];
             };
         };
         responses: {
@@ -1866,9 +1876,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedHorario"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedHorario"];
-                "multipart/form-data": components["schemas"]["PatchedHorario"];
+                "application/json": components["schemas"]["PatchedHorarioEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedHorarioEscrita"];
+                "multipart/form-data": components["schemas"]["PatchedHorarioEscrita"];
             };
         };
         responses: {

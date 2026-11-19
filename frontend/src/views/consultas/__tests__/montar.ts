@@ -34,10 +34,14 @@ export async function montarEcra(
       { path: '/veterinarios/:id', name: 'veterinario', component: vazio },
       { path: '/consultas/nova', name: 'consulta-nova', component: vazio },
       { path: '/consultas/:id', name: 'consulta', component: vazio },
+      { path: '/pagamentos', name: 'pagamentos', component: vazio },
       { path: '/registos', name: 'registos', component: vazio },
       { path: '/registos/novo', name: 'registo-novo', component: vazio },
       { path: '/registos/:id', name: 'registo', component: vazio },
       { path: '/registos/:id/editar', name: 'registo-editar', component: vazio },
+      { path: '/horarios', name: 'horarios', component: vazio },
+      { path: '/horarios/novo', name: 'horario-novo', component: vazio },
+      { path: '/horarios/:id/editar', name: 'horario-editar', component: vazio },
     ],
   })
   await router.push(url)
