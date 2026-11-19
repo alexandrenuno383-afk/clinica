@@ -6,10 +6,10 @@ API REST para gerir uma clínica veterinária: clientes registam os seus animais
 
 ## Grupo
 
-| Membro | N.º | Recurso extra |
-| --- | --- | --- |
-| Tiago Ribeiro | A22607558 | RegistoClinico |
-| Nuno Alexandre | A22607462 | Horario |
+| Membro | N.º | Recurso | Ecrã M2 |
+| --- | --- | --- | --- |
+| Tiago Ribeiro | A22607558 | RegistoClinico | Registos clínicos |
+| Nuno Alexandre | A22607462 | Horario | Horários |
 
 ## Como correr
 
