@@ -188,6 +188,14 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Botões só a quem pode, a API decide** — «Marcar como realizada» ao veterinário (que só recebe as suas consultas) e ao gestor; «Cancelar» a quem vê a consulta marcada, desligado para o cliente a menos de 24 h, com a regra escrita. Os 400 e 409 das ações aparecem com a mensagem da API.
 - **Datas: `datetime-local` em hora local, enviado em UTC** — `new Date(valor).toISOString()`; a API guarda em UTC e valida o horário na hora de Lisboa.
 
+## M2 · Contributos do Nuno
+
+- **O dono vê a ação de pagamento apenas em consulta realizada que pertence a um dos seus animais** — a SPA confirma a relação na API antes de expor a ação; o endpoint continua a decidir autorização. Rejeitado: mostrar a ação indiscriminadamente e depender só do 403.
+- **A gestão de pagamentos é um ecrã separado, restrito ao gestor** — distingue consulta de pagamentos das ações de confirmar/cancelar. Rejeitado: expor controlos de gestão a todos os papéis.
+- **Filtros e paginação ficam no URL** — F5, voltar atrás e partilha do link preservam o ecrã. Rejeitado: estado de pesquisa apenas em memória.
+- **A imagem backend inclui `factory-boy`, usado pelo comando de seed** — a demonstração funciona também na imagem final. Rejeitado: deixar o seed falhar por dependência exclusiva de desenvolvimento.
+- **Nginx serve a SPA e encaminha `/api/` para Gunicorn** — frontend e API partilham origem na stack de produção. Rejeitado: expor a API numa origem separada.
+
 ## M2 · Ecrã do Tiago — registos clínicos
 
 - **Escreve-se a partir da consulta** — «Escrever registo» aparece ao veterinário no detalhe de uma consulta realizada e na lista filtrada por essa consulta (`/registos/novo?consulta=7`); não há um `<select>` de consultas, porque o veterinário só pode escrever nas suas e só nas realizadas. Rejeitado: escolher a consulta no formulário (muitas opções inválidas).
