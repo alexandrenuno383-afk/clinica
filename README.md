@@ -6,10 +6,10 @@ API REST para gerir uma clínica veterinária: clientes registam os seus animais
 
 ## Grupo
 
-| Membro | N.º | Recurso extra |
-| --- | --- | --- |
-| Tiago Ribeiro | A22607558 | RegistoClinico |
-| Nuno Alexandre | A22607462 | Horario |
+| Membro | N.º | Recurso | Ecrã M2 |
+| --- | --- | --- | --- |
+| Tiago Ribeiro | A22607558 | RegistoClinico | Registos clínicos |
+| Nuno Alexandre | A22607462 | Horario | Horários |
 
 ## Como correr
 
@@ -25,6 +25,31 @@ uv run manage.py runserver
 ```
 
 A API fica em `http://localhost:8000/api/v1/` e o Swagger em `http://localhost:8000/api/docs/`.
+
+### SPA em desenvolvimento
+
+Noutro terminal, instala as dependências e inicia o frontend:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+A SPA fica em `http://localhost:5173`. Mantém a API e a base de dados iniciadas como acima.
+
+### Stack local de produção
+
+Para validar as imagens de produção (SPA em `http://localhost`, API encaminhada pelo Nginx):
+
+```bash
+cp .env.example .env
+docker compose -f compose.prod.yaml up --build -d
+docker compose -f compose.prod.yaml exec backend python manage.py migrate
+docker compose -f compose.prod.yaml exec backend python manage.py seed
+```
+
+O `.env.example` usa HTTP local e desativa as opções HTTPS; configura HTTPS antes de publicar a stack num servidor.
 
 ## Credenciais de demonstração
 
