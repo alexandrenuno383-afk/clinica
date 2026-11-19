@@ -38,7 +38,8 @@ SENSIVEIS = {
 }
 
 # (serializer, campo) que podem ser escritos de propósito
-PERMITIDOS = set()
+# O serializer de escrita descreve o campo que só o gestor pode definir em animais.
+PERMITIDOS = {("AnimalEscritaSerializer", "dono")}
 
 
 def _serializers():

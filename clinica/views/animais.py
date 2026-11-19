@@ -1,7 +1,7 @@
 """Animais (/animais/) com acesso limitado pelo papel e pelo dono."""
 
 import django_filters
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import BasePermission, IsAuthenticated
@@ -9,7 +9,7 @@ from rest_framework.response import Response
 
 from ..models import Animal
 from ..permissions import CLIENTE, GESTOR, papel, queryset_por_papel
-from ..serializers.animais import AnimalSerializer
+from ..serializers.animais import AnimalEscritaSerializer, AnimalSerializer
 from ..services.animais import apagar_animal, arquivar_animal
 
 R404 = OpenApiResponse(description="O animal não existe ou não é visível para quem chama.")
@@ -40,6 +40,11 @@ class AnimalFilter(django_filters.FilterSet):
         fields = ["especie", "arquivado", "dono"]
 
 
+@extend_schema_view(
+    create=extend_schema(request=AnimalEscritaSerializer),
+    update=extend_schema(request=AnimalEscritaSerializer),
+    partial_update=extend_schema(request=AnimalEscritaSerializer(partial=True)),
+)
 class AnimalViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, AnimalPermission]
     serializer_class = AnimalSerializer

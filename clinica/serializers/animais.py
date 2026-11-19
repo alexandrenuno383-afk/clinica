@@ -2,6 +2,8 @@
 
 from rest_framework import serializers
 
+from accounts.models import User
+
 from ..models import Animal
 from ..permissions import GESTOR, papel
 
@@ -32,3 +34,15 @@ class AnimalSerializer(serializers.ModelSerializer):
             fields["dono"].read_only = False
             fields["dono"].queryset = user.__class__.objects.filter(is_active=True)
         return fields
+
+
+class AnimalEscritaSerializer(serializers.ModelSerializer):
+    """Forma de escrita para o OpenAPI: só o gestor indica o dono."""
+
+    dono = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.filter(is_active=True), required=False
+    )
+
+    class Meta:
+        model = Animal
+        fields = ["dono", "nome", "especie", "raca", "data_nascimento"]
