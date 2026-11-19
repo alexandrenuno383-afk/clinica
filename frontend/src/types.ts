@@ -26,3 +26,7 @@ export type DiaSemana = Schemas['DiaSemanaEnum']
 export type Paginated<T> = Omit<Readable<Schemas['PaginatedConsultaList']>, 'results'> & {
   results: T[]
 }
+
+export type Pagamento = Readable<Schemas['Pagamento']>
+export type EstadoPagamento = Schemas['PagamentoEstadoEnum']
+export type MetodoPagamento = Schemas['MetodoEnum']

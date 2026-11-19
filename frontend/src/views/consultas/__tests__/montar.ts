@@ -26,6 +26,7 @@ export async function montarEcra(
       { path: '/consultas', name: 'consultas', component: vazio },
       { path: '/consultas/nova', name: 'consulta-nova', component: vazio },
       { path: '/consultas/:id', name: 'consulta', component: vazio },
+      { path: '/pagamentos', name: 'pagamentos', component: vazio },
       { path: '/registos', name: 'registos', component: vazio },
       { path: '/registos/novo', name: 'registo-novo', component: vazio },
       { path: '/registos/:id', name: 'registo', component: vazio },
