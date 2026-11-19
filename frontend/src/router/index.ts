@@ -42,6 +42,19 @@ const router = createRouter({
       props: (route) => ({ id: Number(route.params.id) }),
       component: () => import('@/views/consultas/ConsultaDetalheView.vue'),
     },
+    // N2 (Nuno): pagamentos; a gestão de estados é restrita ao gestor.
+    {
+      path: '/pagamentos',
+      name: 'pagamentos',
+      component: () => import('@/views/pagamentos/PagamentosView.vue'),
+    },
+    {
+      path: '/pagamentos/gestao',
+      name: 'pagamentos-gestao',
+      meta: { papeis: ['gestor'] },
+      props: { gestao: true },
+      component: () => import('@/views/pagamentos/PagamentosView.vue'),
+    },
     // Ecrã do Tiago: registos clínicos
     {
       path: '/registos',
