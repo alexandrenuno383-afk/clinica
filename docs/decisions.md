@@ -195,3 +195,9 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **O dono e o gestor só leem** — a interface só mostra «Escrever»/«Corrigir» ao veterinário (que só recebe os registos das suas consultas); a API devolve 403 ao PATCH do gestor e do dono.
 - **Peso com vírgula** — o campo aceita «12,5» (como se escreve em PT) e envia o decimal `"12.5"`; o mínimo (0,01) valida-o a API e o erro aparece ao lado do campo.
 - **Um formulário para escrever e corrigir** — `/registos/novo` faz `POST` e `/registos/:id/editar` faz `PATCH` com o que está gravado; a consulta de um registo não muda (é só de leitura na API).
+
+## M2 · N3 — contentores de produção (Nuno)
+
+- **Backend em imagem multi-stage com `uv sync --frozen` e Gunicorn, a correr como utilizador sem privilégios** — dependências repetíveis e servidor WSGI próprio; rejeitado: `runserver` em produção.
+- **Nginx serve o `dist/` e encaminha `/api/` para o backend na mesma origem** — o fallback para `index.html` permite recarregar rotas Vue; rejeitado: CORS e um servidor público separado para a API.
+- **As opções HTTPS vêm do ambiente e são seguras por omissão no `prod.py`** — `.env.example` desativa SSL, cookies Secure e HSTS apenas para o exercício local em HTTP; rejeitado: retirar as proteções do código para conseguir testar em localhost.
