@@ -34,6 +34,32 @@ describe('ConsultaDetalheView', () => {
     expect(botoes(wrapper)).toEqual([])
   })
 
+  it('só mostra «Pagar» ao dono e numa consulta realizada', async () => {
+    stubFetch({
+      'GET /api/v1/consultas/7/': () => json(200, consulta({ estado: 'realizada' })),
+      'GET /api/v1/animais/3/': () => json(200, {
+        id: 3, dono: 1, dono_nome: 'cliente', nome: 'Rex', especie: 'cao',
+        arquivado: false, criado_em: '2030-01-01T10:00:00Z',
+      }),
+    })
+    const dono = await montarEcra(ConsultaDetalheView, '/consultas/7', 'cliente', { id: 7 })
+    expect(dono.wrapper.find('button').text()).toBe('Pagar')
+
+    stubFetch({
+      'GET /api/v1/consultas/7/': () => json(200, consulta({ estado: 'realizada' })),
+      'GET /api/v1/animais/3/': () => json(200, {
+        id: 3, dono: 2, dono_nome: 'outro', nome: 'Rex', especie: 'cao',
+        arquivado: false, criado_em: '2030-01-01T10:00:00Z',
+      }),
+    })
+    const alheio = await montarEcra(ConsultaDetalheView, '/consultas/7', 'cliente', { id: 7 })
+    expect(alheio.wrapper.findAll('button').some((button) => button.text() === 'Pagar')).toBe(false)
+
+    stubFetch({ 'GET /api/v1/consultas/7/': () => json(200, consulta()) })
+    const marcada = await montarEcra(ConsultaDetalheView, '/consultas/7', 'cliente', { id: 7 })
+    expect(marcada.wrapper.findAll('button').some((button) => button.text() === 'Pagar')).toBe(false)
+  })
+
   it('realizar atualiza o estado com a resposta da API', async () => {
     stubFetch({
       'GET /api/v1/consultas/7/': () => json(200, consulta()),

@@ -1,19 +1,32 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { api, ApiError, unwrap } from '@/api/client'
 import { mensagemDeErro } from '@/api/erros'
 import StateView from '@/components/StateView.vue'
 import { useFetch } from '@/composables/useFetch'
 import { ESTADOS_CONSULTA, dataHora, euros } from '@/formato'
 import { useAuthStore } from '@/stores/auth'
-import type { Consulta } from '@/types'
+import type { Consulta, MetodoPagamento } from '@/types'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
+const router = useRouter()
 
 const { data, error, loading, reload } = useFetch(() =>
   unwrap(api.GET('/api/v1/consultas/{id}/', { params: { path: { id: props.id } } })),
 )
+
+// N2 (Nuno): confirmar o dono pelo endpoint de animais antes de mostrar «Pagar».
+const animal = useFetch(async () => {
+  const consulta = data.value
+  if (!auth.isCliente || consulta?.estado !== 'realizada') return null
+  return unwrap(api.GET('/api/v1/animais/{id}/', { params: { path: { id: consulta.animal } } }))
+})
+const podePagar = computed(
+  () => auth.isCliente && data.value?.estado === 'realizada' && animal.data.value?.dono === auth.user?.id,
+)
+const metodo = ref<MetodoPagamento>('multibanco')
 
 const DIA = 24 * 60 * 60 * 1000
 
@@ -64,6 +77,25 @@ async function executar(acao: 'realizar' | 'cancelar', feito: string) {
 function cancelar() {
   if (window.confirm('Cancelar esta consulta? Não se pode desfazer.')) {
     executar('cancelar', 'Consulta cancelada.')
+  }
+}
+
+async function pagar() {
+  aEnviar.value = true
+  erroAcao.value = null
+  sucesso.value = null
+  try {
+    await unwrap(
+      api.POST('/api/v1/consultas/{id}/pagar/', {
+        params: { path: { id: props.id } },
+        body: { metodo: metodo.value },
+      }),
+    )
+    await router.push({ name: 'pagamentos' })
+  } catch (e) {
+    erroAcao.value = mensagemAcao(e)
+  } finally {
+    aEnviar.value = false
   }
 }
 </script>
@@ -135,7 +167,6 @@ function cancelar() {
             Só pode cancelar até 24 h antes; contacte a clínica.
           </span>
         </template>
-        <!-- N2 (Nuno): o botão «Pagar» (só em consultas realizadas) entra aqui -->
         <template v-if="data.estado === 'realizada'">
           <RouterLink class="registos" :to="{ name: 'registos', query: { consulta: data.id } }">
             Registos clínicos
@@ -147,6 +178,19 @@ function cancelar() {
           >
             Escrever registo
           </RouterLink>
+          <template v-if="podePagar">
+            <label for="metodo-pagamento">Método de pagamento</label>
+            <select id="metodo-pagamento" v-model="metodo" name="metodo">
+              <option value="multibanco">Multibanco</option>
+              <option value="mbway">MB WAY</option>
+              <option value="cartao">Cartão</option>
+              <option value="numerario">Numerário</option>
+            </select>
+            <button type="button" :disabled="aEnviar" @click="pagar">Pagar</button>
+          </template>
+          <p v-if="auth.isCliente && animal.error.value" class="error" role="alert">
+            Não foi possível confirmar o dono do animal: {{ mensagemDeErro(animal.error.value) }}
+          </p>
         </template>
       </section>
       <p v-if="sucesso" class="ok" role="status">{{ sucesso }}</p>
