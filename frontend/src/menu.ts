@@ -14,12 +14,12 @@ export interface ItemMenu {
  */
 export const MENU: ItemMenu[] = [
   { label: 'Início', to: { name: 'inicio' } },
-  // N2 (Nuno): leitura para os papéis aceites pela API; gestão só para o gestor.
-  { label: 'Pagamentos', to: { name: 'pagamentos' } },
-  { label: 'Gerir pagamentos', to: { name: 'pagamentos-gestao' }, papeis: ['gestor'] },
   // F1 (Tiago): consultas
   { label: 'Consultas', to: { name: 'consultas' } },
   { label: 'Nova consulta', to: { name: 'consulta-nova' }, papeis: ['cliente', 'gestor'] },
+  // N2 (Nuno): leitura para os papéis aceites pela API; gestão só para o gestor.
+  { label: 'Pagamentos', to: { name: 'pagamentos' } },
+  { label: 'Gerir pagamentos', to: { name: 'pagamentos-gestao' }, papeis: ['gestor'] },
   // Ecrã do Tiago: registos clínicos (o veterinário escreve; o dono e o gestor leem)
   { label: 'Registos clínicos', to: { name: 'registos' } },
 ]

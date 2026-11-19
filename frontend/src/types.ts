@@ -12,9 +12,6 @@ export type Papel = Schemas['PapelEnum']
 export type Animal = Readable<Schemas['Animal']>
 export type Veterinario = Readable<Schemas['Veterinario']>
 export type Servico = Readable<Schemas['Servico']>
-export type Pagamento = Readable<Schemas['Pagamento']>
-export type EstadoPagamento = Schemas['PagamentoEstadoEnum']
-export type MetodoPagamento = Schemas['MetodoEnum']
 // total e preços são string ("35.00"): o DRF serializa DecimalField assim para não perder precisão.
 export type Consulta = Readable<Schemas['Consulta']>
 export type LinhaConsulta = Readable<Schemas['LinhaConsulta']>
@@ -27,3 +24,7 @@ export type RegistoClinicoEscrita = Writable<Schemas['RegistoClinico']>
 export type Paginated<T> = Omit<Readable<Schemas['PaginatedConsultaList']>, 'results'> & {
   results: T[]
 }
+
+export type Pagamento = Readable<Schemas['Pagamento']>
+export type EstadoPagamento = Schemas['PagamentoEstadoEnum']
+export type MetodoPagamento = Schemas['MetodoEnum']
