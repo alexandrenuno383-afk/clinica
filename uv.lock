@@ -165,6 +165,7 @@ dependencies = [
     { name = "djangorestframework" },
     { name = "djangorestframework-simplejwt" },
     { name = "drf-spectacular" },
+    { name = "factory-boy" },
     { name = "gunicorn" },
     { name = "psycopg", extra = ["binary"] },
 ]
@@ -187,6 +188,7 @@ requires-dist = [
     { name = "djangorestframework", specifier = ">=3.18.3" },
     { name = "djangorestframework-simplejwt", specifier = ">=5.5.1" },
     { name = "drf-spectacular", specifier = ">=0.30.0" },
+    { name = "factory-boy", specifier = ">=3.3" },
     { name = "gunicorn", specifier = ">=23.0.0,<24" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
 ]
