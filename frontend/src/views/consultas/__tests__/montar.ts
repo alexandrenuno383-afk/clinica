@@ -30,6 +30,9 @@ export async function montarEcra(
       { path: '/registos/novo', name: 'registo-novo', component: vazio },
       { path: '/registos/:id', name: 'registo', component: vazio },
       { path: '/registos/:id/editar', name: 'registo-editar', component: vazio },
+      { path: '/horarios', name: 'horarios', component: vazio },
+      { path: '/horarios/novo', name: 'horario-novo', component: vazio },
+      { path: '/horarios/:id/editar', name: 'horario-editar', component: vazio },
     ],
   })
   await router.push(url)

@@ -2,9 +2,21 @@
 
 from rest_framework import serializers
 
-from ..models import Horario
+from ..models import Horario, Veterinario
 from ..permissions import GESTOR, VETERINARIO, papel
 from ..services.horarios import validar_sem_sobreposicao
+
+
+class HorarioEscritaSerializer(serializers.ModelSerializer):
+    """Forma de escrita OpenAPI; o veterinário é opcional para quem cria o próprio."""
+
+    veterinario = serializers.PrimaryKeyRelatedField(
+        queryset=Veterinario.objects.filter(ativo=True), required=False
+    )
+
+    class Meta:
+        model = Horario
+        fields = ["veterinario", "dia_semana", "hora_inicio", "hora_fim", "ativo"]
 
 
 class HorarioSerializer(serializers.ModelSerializer):
@@ -19,6 +31,7 @@ class HorarioSerializer(serializers.ModelSerializer):
         user = getattr(request, "user", None)
         if user and user.is_authenticated and papel(user) == GESTOR:
             fields["veterinario"].read_only = False
+            fields["veterinario"].queryset = Veterinario.objects.filter(ativo=True)
         return fields
 
     def validate(self, attrs):

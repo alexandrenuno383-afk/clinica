@@ -68,6 +68,10 @@ const router = createRouter({
       props: (route) => ({ id: Number(route.params.id) }),
       component: () => import('@/views/registos/RegistoFormView.vue'),
     },
+    // N5 (Nuno): leitura dos horários para todos os papéis autenticados.
+    { path: '/horarios', name: 'horarios', component: () => import('@/views/horarios/HorariosView.vue') },
+    { path: '/horarios/novo', name: 'horario-novo', meta: { papeis: ['veterinario', 'gestor'] }, component: () => import('@/views/horarios/HorarioFormView.vue') },
+    { path: '/horarios/:id(\\d+)/editar', name: 'horario-editar', meta: { papeis: ['veterinario', 'gestor'] }, props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/horarios/HorarioFormView.vue') },
     {
       path: '/sem-permissao',
       name: 'sem-permissao',

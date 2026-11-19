@@ -1,0 +1,90 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { json, page, problem, stubFetch } from '@/__tests__/fetch-stub'
+import type { Horario } from '@/types'
+import HorariosView from '../HorariosView.vue'
+import HorarioFormView from '../HorarioFormView.vue'
+import { montarEcra } from '@/views/consultas/__tests__/montar'
+
+afterEach(() => vi.unstubAllGlobals())
+
+function horario(extra: Partial<Horario> = {}): Horario {
+  return {
+    id: 5,
+    veterinario: 2,
+    dia_semana: 1,
+    hora_inicio: '09:00:00',
+    hora_fim: '12:00:00',
+    ativo: true,
+    ...extra,
+  }
+}
+
+const veterinaria = {
+  id: 2,
+  nome: 'Dra. Ana',
+  especialidade: 'geral',
+  ativo: true,
+}
+
+describe('HorariosView', () => {
+  it('filtra usando os parâmetros do URL e só deixa leitura ao cliente', async () => {
+    const { calls } = stubFetch({
+      'GET /api/v1/horarios/': () => page([horario()]),
+      'GET /api/v1/veterinarios/': () => page([veterinaria]),
+    })
+    const { wrapper } = await montarEcra(
+      HorariosView,
+      '/horarios?search=Ana&dia_semana=1&ativo=true&page=2',
+      'cliente',
+    )
+    const params = new URL(calls[0]!.url).searchParams
+    expect(params.get('search')).toBe('Ana')
+    expect(params.get('dia_semana')).toBe('1')
+    expect(params.get('ativo')).toBe('true')
+    expect(params.get('page')).toBe('2')
+    expect(wrapper.find('tr.horario').text()).toContain('Dra. Ana')
+    expect(wrapper.text()).not.toContain('Novo horário')
+    expect(wrapper.text()).not.toContain('Editar')
+  })
+
+  it('mostra erros de campo e um conflito geral do servidor', async () => {
+    stubFetch({
+      'POST /api/v1/horarios/': [
+        () => problem(400, 'Dados inválidos.', { hora_fim: ['Tem de ser posterior à hora de início.'] }),
+        () => problem(409, 'Este horário sobrepõe-se a outro horário ativo.'),
+      ],
+    })
+    const { wrapper } = await montarEcra(HorarioFormView, '/horarios/novo', 'veterinario')
+    await wrapper.find('[name="hora_fim"]').setValue('08:00')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('[name="hora_fim"]').element.closest('.field')?.textContent).toContain(
+      'Tem de ser posterior à hora de início.',
+    )
+
+    await wrapper.find('[name="hora_fim"]').setValue('12:00')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('.geral').text()).toContain('Este horário sobrepõe-se')
+  })
+
+  it('o gestor envia o veterinário escolhido ao criar o horário', async () => {
+    const { calls } = stubFetch({
+      'GET /api/v1/veterinarios/': () => page([veterinaria]),
+      'POST /api/v1/horarios/': () => json(201, horario()),
+    })
+    const { wrapper } = await montarEcra(HorarioFormView, '/horarios/novo', 'gestor')
+    await wrapper.find('[name="veterinario"]').setValue('2')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    const pedido = calls.find((call) => call.method === 'POST')!
+    expect(await pedido.json()).toEqual({
+      veterinario: 2,
+      dia_semana: 0,
+      hora_inicio: '09:00',
+      hora_fim: '17:00',
+      ativo: true,
+    })
+  })
+})
