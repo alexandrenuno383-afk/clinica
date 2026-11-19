@@ -572,6 +572,15 @@ export interface components {
             /** Format: date-time */
             criado_em: $Read<string>;
         };
+        /** @description Forma de escrita para o OpenAPI: só o gestor indica o dono. */
+        AnimalEscrita: {
+            dono?: number;
+            nome: string;
+            especie: components["schemas"]["EspecieEnum"];
+            raca?: string;
+            /** Format: date */
+            data_nascimento?: string | null;
+        };
         Consulta: {
             id: $Read<number>;
             animal: $Read<number>;
@@ -867,18 +876,14 @@ export interface components {
          * @enum {string}
          */
         PapelEnum: "cliente" | "veterinario" | "gestor";
-        PatchedAnimal: {
-            id?: $Read<number>;
-            dono?: $Read<number>;
-            dono_nome?: $Read<string>;
+        /** @description Forma de escrita para o OpenAPI: só o gestor indica o dono. */
+        PatchedAnimalEscrita: {
+            dono?: number;
             nome?: string;
             especie?: components["schemas"]["EspecieEnum"];
             raca?: string;
             /** Format: date */
             data_nascimento?: string | null;
-            arquivado?: $Read<boolean>;
-            /** Format: date-time */
-            criado_em?: $Read<string>;
         };
         /** @description PATCH: todos opcionais; `veterinario` só é aceite ao gestor (ver o serviço). */
         PatchedConsultaAlterar: {
@@ -1102,9 +1107,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Animal"];
-                "application/x-www-form-urlencoded": components["schemas"]["Animal"];
-                "multipart/form-data": components["schemas"]["Animal"];
+                "application/json": components["schemas"]["AnimalEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnimalEscrita"];
+                "multipart/form-data": components["schemas"]["AnimalEscrita"];
             };
         };
         responses: {
@@ -1152,9 +1157,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Animal"];
-                "application/x-www-form-urlencoded": components["schemas"]["Animal"];
-                "multipart/form-data": components["schemas"]["Animal"];
+                "application/json": components["schemas"]["AnimalEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnimalEscrita"];
+                "multipart/form-data": components["schemas"]["AnimalEscrita"];
             };
         };
         responses: {
@@ -1222,9 +1227,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedAnimal"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedAnimal"];
-                "multipart/form-data": components["schemas"]["PatchedAnimal"];
+                "application/json": components["schemas"]["PatchedAnimalEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAnimalEscrita"];
+                "multipart/form-data": components["schemas"]["PatchedAnimalEscrita"];
             };
         };
         responses: {

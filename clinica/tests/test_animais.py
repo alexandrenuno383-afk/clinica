@@ -34,6 +34,16 @@ def test_cliente_cria_animal_com_dono_do_token(actors, as_):
     assert resposta.data["dono"] == actors["cliente"].pk
 
 
+def test_gestor_cria_animal_para_um_cliente(actors, as_):
+    resposta = as_(actors["gestor"]).post(
+        "/api/v1/animais/",
+        {"dono": actors["cliente"].pk, "nome": "Luna", "especie": "gato"},
+        format="json",
+    )
+    assert resposta.status_code == 201
+    assert resposta.data["dono"] == actors["cliente"].pk
+
+
 def test_delete_com_consultas_da_409(actors, as_):
     animal = AnimalFactory(dono=actors["cliente"])
     ConsultaFactory(animal=animal)

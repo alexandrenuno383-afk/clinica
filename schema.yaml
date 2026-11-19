@@ -72,13 +72,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
         required: true
       security:
       - jwtAuth: []
@@ -127,13 +127,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
         required: true
       security:
       - jwtAuth: []
@@ -160,13 +160,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedAnimal'
+              $ref: '#/components/schemas/PatchedAnimalEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedAnimal'
+              $ref: '#/components/schemas/PatchedAnimalEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedAnimal'
+              $ref: '#/components/schemas/PatchedAnimalEscrita'
       security:
       - jwtAuth: []
       - cookieAuth: []
@@ -1714,6 +1714,27 @@ components:
       - especie
       - id
       - nome
+    AnimalEscrita:
+      type: object
+      description: 'Forma de escrita para o OpenAPI: só o gestor indica o dono.'
+      properties:
+        dono:
+          type: integer
+        nome:
+          type: string
+          maxLength: 80
+        especie:
+          $ref: '#/components/schemas/EspecieEnum'
+        raca:
+          type: string
+          maxLength: 80
+        data_nascimento:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - especie
+      - nome
     Consulta:
       type: object
       properties:
@@ -2307,18 +2328,12 @@ components:
         * `cliente` - cliente
         * `veterinario` - veterinario
         * `gestor` - gestor
-    PatchedAnimal:
+    PatchedAnimalEscrita:
       type: object
+      description: 'Forma de escrita para o OpenAPI: só o gestor indica o dono.'
       properties:
-        id:
-          type: integer
-          readOnly: true
         dono:
           type: integer
-          readOnly: true
-        dono_nome:
-          type: string
-          readOnly: true
         nome:
           type: string
           maxLength: 80
@@ -2331,13 +2346,6 @@ components:
           type: string
           format: date
           nullable: true
-        arquivado:
-          type: boolean
-          readOnly: true
-        criado_em:
-          type: string
-          format: date-time
-          readOnly: true
     PatchedConsultaAlterar:
       type: object
       description: 'PATCH: todos opcionais; `veterinario` só é aceite ao gestor (ver

@@ -38,7 +38,10 @@ SENSIVEIS = {
 }
 
 # (serializer, campo) que podem ser escritos de propósito
-PERMITIDOS = {("HorarioEscritaSerializer", "veterinario")}
+PERMITIDOS = {
+    ("AnimalEscritaSerializer", "dono"),
+    ("HorarioEscritaSerializer", "veterinario"),
+}
 
 
 def _serializers():
