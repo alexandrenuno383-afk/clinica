@@ -22,6 +22,15 @@ const router = createRouter({
       meta: { public: true },
       component: () => import('@/views/LoginView.vue'),
     },
+    // N1 (Nuno): catálogo e animais
+    { path: '/animais', name: 'animais', component: () => import('@/views/animais/AnimaisView.vue') },
+    { path: '/animais/novo', name: 'animal-novo', component: () => import('@/views/animais/AnimalFormView.vue'), meta: { papeis: ['cliente', 'gestor'] } },
+    { path: '/animais/:id(\\d+)/editar', name: 'animal-editar', props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/animais/AnimalFormView.vue'), meta: { papeis: ['cliente', 'gestor'] } },
+    { path: '/animais/:id(\\d+)', name: 'animal', props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/animais/AnimalDetalheView.vue') },
+    { path: '/servicos', name: 'servicos', component: () => import('@/views/catalogo/ServicosView.vue') },
+    { path: '/servicos/:id(\\d+)', name: 'servico', props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/catalogo/ServicoDetalheView.vue') },
+    { path: '/veterinarios', name: 'veterinarios', component: () => import('@/views/catalogo/VeterinariosView.vue') },
+    { path: '/veterinarios/:id(\\d+)', name: 'veterinario', props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/catalogo/VeterinarioDetalheView.vue') },
     // F1 (Tiago): consultas
     {
       path: '/consultas',

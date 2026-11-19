@@ -14,6 +14,10 @@ export interface ItemMenu {
  */
 export const MENU: ItemMenu[] = [
   { label: 'Início', to: { name: 'inicio' } },
+  // N1 (Nuno): consulta de animais, serviços e veterinários.
+  { label: 'Animais', to: { name: 'animais' } },
+  { label: 'Serviços', to: { name: 'servicos' } },
+  { label: 'Veterinários', to: { name: 'veterinarios' } },
   // F1 (Tiago): consultas
   { label: 'Consultas', to: { name: 'consultas' } },
   { label: 'Nova consulta', to: { name: 'consulta-nova' }, papeis: ['cliente', 'gestor'] },
