@@ -41,6 +41,23 @@ def test_veterinario_cria_o_seu_horario(actors, as_):
     )
 
 
+def test_gestor_cria_horario_para_veterinario(actors, as_):
+    resposta = as_(actors["gestor"]).post(
+        HORARIOS,
+        {
+            "veterinario": actors["veterinario"].veterinario.pk,
+            "dia_semana": 1,
+            "hora_inicio": "09:00",
+            "hora_fim": "12:00",
+        },
+        format="json",
+    )
+    assert resposta.status_code == 201, resposta.data
+    assert Horario.objects.get(pk=resposta.data["id"]).veterinario_id == (
+        actors["veterinario"].veterinario.pk
+    )
+
+
 def test_sobreposicao_da_400(actors, as_):
     HorarioFactory(
         veterinario=actors["veterinario"].veterinario,

@@ -669,13 +669,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
         required: true
       security:
       - jwtAuth: []
@@ -728,13 +728,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
         required: true
       security:
       - jwtAuth: []
@@ -767,13 +767,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedHorario'
+              $ref: '#/components/schemas/PatchedHorarioEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedHorario'
+              $ref: '#/components/schemas/PatchedHorarioEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedHorario'
+              $ref: '#/components/schemas/PatchedHorarioEscrita'
       security:
       - jwtAuth: []
       - cookieAuth: []
@@ -1889,6 +1889,30 @@ components:
       - hora_inicio
       - id
       - veterinario
+    HorarioEscrita:
+      type: object
+      description: Forma de escrita OpenAPI; o veterinário é opcional para quem cria
+        o próprio.
+      properties:
+        veterinario:
+          type: integer
+        dia_semana:
+          allOf:
+          - $ref: '#/components/schemas/DiaSemanaEnum'
+          minimum: -2147483648
+          maximum: 2147483647
+        hora_inicio:
+          type: string
+          format: time
+        hora_fim:
+          type: string
+          format: time
+        ativo:
+          type: boolean
+      required:
+      - dia_semana
+      - hora_fim
+      - hora_inicio
     LinhaConsulta:
       type: object
       properties:
@@ -2327,15 +2351,13 @@ components:
           maxLength: 255
         veterinario:
           type: integer
-    PatchedHorario:
+    PatchedHorarioEscrita:
       type: object
+      description: Forma de escrita OpenAPI; o veterinário é opcional para quem cria
+        o próprio.
       properties:
-        id:
-          type: integer
-          readOnly: true
         veterinario:
           type: integer
-          readOnly: true
         dia_semana:
           allOf:
           - $ref: '#/components/schemas/DiaSemanaEnum'

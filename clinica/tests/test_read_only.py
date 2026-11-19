@@ -38,7 +38,7 @@ SENSIVEIS = {
 }
 
 # (serializer, campo) que podem ser escritos de propósito
-PERMITIDOS = set()
+PERMITIDOS = {("HorarioEscritaSerializer", "veterinario")}
 
 
 def _serializers():
@@ -60,7 +60,10 @@ def test_campos_sensiveis_sao_so_de_leitura(classe):
         if (
             (
                 nome in SENSIVEIS
-                or (classe.__name__ == "HorarioSerializer" and nome == "veterinario")
+                or (
+                    classe.__name__ in ("HorarioSerializer", "HorarioEscritaSerializer")
+                    and nome == "veterinario"
+                )
             )
             and not campo.read_only
             and (classe.__name__, nome) not in PERMITIDOS
