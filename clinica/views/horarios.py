@@ -7,7 +7,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthentic
 
 from ..models import Horario
 from ..permissions import CLIENTE, GESTOR, VETERINARIO, papel
-from ..serializers.horarios import HorarioSerializer
+from ..serializers.horarios import HorarioEscritaSerializer, HorarioSerializer
 
 
 class HorarioPermission(BasePermission):
@@ -38,10 +38,16 @@ R404 = OpenApiResponse(description="O horário não existe ou é de outro veteri
 
 @extend_schema(tags=["Horários"])
 @extend_schema_view(
-    create=extend_schema(responses={201: HorarioSerializer, 400: R400, 403: None}),
-    update=extend_schema(responses={200: HorarioSerializer, 400: R400, 403: None, 404: R404}),
+    create=extend_schema(
+        request=HorarioEscritaSerializer, responses={201: HorarioSerializer, 400: R400, 403: None}
+    ),
+    update=extend_schema(
+        request=HorarioEscritaSerializer,
+        responses={200: HorarioSerializer, 400: R400, 403: None, 404: R404},
+    ),
     partial_update=extend_schema(
-        responses={200: HorarioSerializer, 400: R400, 403: None, 404: R404}
+        request=HorarioEscritaSerializer(partial=True),
+        responses={200: HorarioSerializer, 400: R400, 403: None, 404: R404},
     ),
     destroy=extend_schema(responses={204: None, 403: None, 404: R404}),
 )

@@ -22,6 +22,15 @@ const router = createRouter({
       meta: { public: true },
       component: () => import('@/views/LoginView.vue'),
     },
+    // N1 (Nuno): catálogo e animais
+    { path: '/animais', name: 'animais', component: () => import('@/views/animais/AnimaisView.vue') },
+    { path: '/animais/novo', name: 'animal-novo', component: () => import('@/views/animais/AnimalFormView.vue'), meta: { papeis: ['cliente', 'gestor'] } },
+    { path: '/animais/:id(\\d+)/editar', name: 'animal-editar', props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/animais/AnimalFormView.vue'), meta: { papeis: ['cliente', 'gestor'] } },
+    { path: '/animais/:id(\\d+)', name: 'animal', props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/animais/AnimalDetalheView.vue') },
+    { path: '/servicos', name: 'servicos', component: () => import('@/views/catalogo/ServicosView.vue') },
+    { path: '/servicos/:id(\\d+)', name: 'servico', props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/catalogo/ServicoDetalheView.vue') },
+    { path: '/veterinarios', name: 'veterinarios', component: () => import('@/views/catalogo/VeterinariosView.vue') },
+    { path: '/veterinarios/:id(\\d+)', name: 'veterinario', props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/catalogo/VeterinarioDetalheView.vue') },
     // F1 (Tiago): consultas
     {
       path: '/consultas',
@@ -41,6 +50,19 @@ const router = createRouter({
       name: 'consulta',
       props: (route) => ({ id: Number(route.params.id) }),
       component: () => import('@/views/consultas/ConsultaDetalheView.vue'),
+    },
+    // N2 (Nuno): pagamentos; a gestão de estados é restrita ao gestor.
+    {
+      path: '/pagamentos',
+      name: 'pagamentos',
+      component: () => import('@/views/pagamentos/PagamentosView.vue'),
+    },
+    {
+      path: '/pagamentos/gestao',
+      name: 'pagamentos-gestao',
+      meta: { papeis: ['gestor'] },
+      props: { gestao: true },
+      component: () => import('@/views/pagamentos/PagamentosView.vue'),
     },
     // Ecrã do Tiago: registos clínicos
     {
@@ -68,6 +90,10 @@ const router = createRouter({
       props: (route) => ({ id: Number(route.params.id) }),
       component: () => import('@/views/registos/RegistoFormView.vue'),
     },
+    // N5 (Nuno): leitura dos horários para todos os papéis autenticados.
+    { path: '/horarios', name: 'horarios', component: () => import('@/views/horarios/HorariosView.vue') },
+    { path: '/horarios/novo', name: 'horario-novo', meta: { papeis: ['veterinario', 'gestor'] }, component: () => import('@/views/horarios/HorarioFormView.vue') },
+    { path: '/horarios/:id(\\d+)/editar', name: 'horario-editar', meta: { papeis: ['veterinario', 'gestor'] }, props: (route) => ({ id: Number(route.params.id) }), component: () => import('@/views/horarios/HorarioFormView.vue') },
     {
       path: '/sem-permissao',
       name: 'sem-permissao',

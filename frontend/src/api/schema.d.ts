@@ -572,6 +572,15 @@ export interface components {
             /** Format: date-time */
             criado_em: $Read<string>;
         };
+        /** @description Forma de escrita para o OpenAPI: só o gestor indica o dono. */
+        AnimalEscrita: {
+            dono?: number;
+            nome: string;
+            especie: components["schemas"]["EspecieEnum"];
+            raca?: string;
+            /** Format: date */
+            data_nascimento?: string | null;
+        };
         Consulta: {
             id: $Read<number>;
             animal: $Read<number>;
@@ -641,6 +650,16 @@ export interface components {
         Horario: {
             id: $Read<number>;
             veterinario: $Read<number>;
+            dia_semana: components["schemas"]["DiaSemanaEnum"];
+            /** Format: time */
+            hora_inicio: string;
+            /** Format: time */
+            hora_fim: string;
+            ativo?: boolean;
+        };
+        /** @description Forma de escrita OpenAPI; o veterinário é opcional para quem cria o próprio. */
+        HorarioEscrita: {
+            veterinario?: number;
             dia_semana: components["schemas"]["DiaSemanaEnum"];
             /** Format: time */
             hora_inicio: string;
@@ -857,18 +876,14 @@ export interface components {
          * @enum {string}
          */
         PapelEnum: "cliente" | "veterinario" | "gestor";
-        PatchedAnimal: {
-            id?: $Read<number>;
-            dono?: $Read<number>;
-            dono_nome?: $Read<string>;
+        /** @description Forma de escrita para o OpenAPI: só o gestor indica o dono. */
+        PatchedAnimalEscrita: {
+            dono?: number;
             nome?: string;
             especie?: components["schemas"]["EspecieEnum"];
             raca?: string;
             /** Format: date */
             data_nascimento?: string | null;
-            arquivado?: $Read<boolean>;
-            /** Format: date-time */
-            criado_em?: $Read<string>;
         };
         /** @description PATCH: todos opcionais; `veterinario` só é aceite ao gestor (ver o serviço). */
         PatchedConsultaAlterar: {
@@ -877,9 +892,9 @@ export interface components {
             motivo?: string;
             veterinario?: number;
         };
-        PatchedHorario: {
-            id?: $Read<number>;
-            veterinario?: $Read<number>;
+        /** @description Forma de escrita OpenAPI; o veterinário é opcional para quem cria o próprio. */
+        PatchedHorarioEscrita: {
+            veterinario?: number;
             dia_semana?: components["schemas"]["DiaSemanaEnum"];
             /** Format: time */
             hora_inicio?: string;
@@ -1092,9 +1107,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Animal"];
-                "application/x-www-form-urlencoded": components["schemas"]["Animal"];
-                "multipart/form-data": components["schemas"]["Animal"];
+                "application/json": components["schemas"]["AnimalEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnimalEscrita"];
+                "multipart/form-data": components["schemas"]["AnimalEscrita"];
             };
         };
         responses: {
@@ -1142,9 +1157,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Animal"];
-                "application/x-www-form-urlencoded": components["schemas"]["Animal"];
-                "multipart/form-data": components["schemas"]["Animal"];
+                "application/json": components["schemas"]["AnimalEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnimalEscrita"];
+                "multipart/form-data": components["schemas"]["AnimalEscrita"];
             };
         };
         responses: {
@@ -1212,9 +1227,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedAnimal"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedAnimal"];
-                "multipart/form-data": components["schemas"]["PatchedAnimal"];
+                "application/json": components["schemas"]["PatchedAnimalEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAnimalEscrita"];
+                "multipart/form-data": components["schemas"]["PatchedAnimalEscrita"];
             };
         };
         responses: {
@@ -1713,9 +1728,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Horario"];
-                "application/x-www-form-urlencoded": components["schemas"]["Horario"];
-                "multipart/form-data": components["schemas"]["Horario"];
+                "application/json": components["schemas"]["HorarioEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["HorarioEscrita"];
+                "multipart/form-data": components["schemas"]["HorarioEscrita"];
             };
         };
         responses: {
@@ -1777,9 +1792,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Horario"];
-                "application/x-www-form-urlencoded": components["schemas"]["Horario"];
-                "multipart/form-data": components["schemas"]["Horario"];
+                "application/json": components["schemas"]["HorarioEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["HorarioEscrita"];
+                "multipart/form-data": components["schemas"]["HorarioEscrita"];
             };
         };
         responses: {
@@ -1861,9 +1876,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedHorario"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedHorario"];
-                "multipart/form-data": components["schemas"]["PatchedHorario"];
+                "application/json": components["schemas"]["PatchedHorarioEscrita"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedHorarioEscrita"];
+                "multipart/form-data": components["schemas"]["PatchedHorarioEscrita"];
             };
         };
         responses: {

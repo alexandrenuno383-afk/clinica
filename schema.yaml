@@ -72,13 +72,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
         required: true
       security:
       - jwtAuth: []
@@ -127,13 +127,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: '#/components/schemas/AnimalEscrita'
         required: true
       security:
       - jwtAuth: []
@@ -160,13 +160,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedAnimal'
+              $ref: '#/components/schemas/PatchedAnimalEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedAnimal'
+              $ref: '#/components/schemas/PatchedAnimalEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedAnimal'
+              $ref: '#/components/schemas/PatchedAnimalEscrita'
       security:
       - jwtAuth: []
       - cookieAuth: []
@@ -669,13 +669,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
         required: true
       security:
       - jwtAuth: []
@@ -728,13 +728,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Horario'
+              $ref: '#/components/schemas/HorarioEscrita'
         required: true
       security:
       - jwtAuth: []
@@ -767,13 +767,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedHorario'
+              $ref: '#/components/schemas/PatchedHorarioEscrita'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedHorario'
+              $ref: '#/components/schemas/PatchedHorarioEscrita'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedHorario'
+              $ref: '#/components/schemas/PatchedHorarioEscrita'
       security:
       - jwtAuth: []
       - cookieAuth: []
@@ -1714,6 +1714,27 @@ components:
       - especie
       - id
       - nome
+    AnimalEscrita:
+      type: object
+      description: 'Forma de escrita para o OpenAPI: só o gestor indica o dono.'
+      properties:
+        dono:
+          type: integer
+        nome:
+          type: string
+          maxLength: 80
+        especie:
+          $ref: '#/components/schemas/EspecieEnum'
+        raca:
+          type: string
+          maxLength: 80
+        data_nascimento:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - especie
+      - nome
     Consulta:
       type: object
       properties:
@@ -1889,6 +1910,30 @@ components:
       - hora_inicio
       - id
       - veterinario
+    HorarioEscrita:
+      type: object
+      description: Forma de escrita OpenAPI; o veterinário é opcional para quem cria
+        o próprio.
+      properties:
+        veterinario:
+          type: integer
+        dia_semana:
+          allOf:
+          - $ref: '#/components/schemas/DiaSemanaEnum'
+          minimum: -2147483648
+          maximum: 2147483647
+        hora_inicio:
+          type: string
+          format: time
+        hora_fim:
+          type: string
+          format: time
+        ativo:
+          type: boolean
+      required:
+      - dia_semana
+      - hora_fim
+      - hora_inicio
     LinhaConsulta:
       type: object
       properties:
@@ -2283,18 +2328,12 @@ components:
         * `cliente` - cliente
         * `veterinario` - veterinario
         * `gestor` - gestor
-    PatchedAnimal:
+    PatchedAnimalEscrita:
       type: object
+      description: 'Forma de escrita para o OpenAPI: só o gestor indica o dono.'
       properties:
-        id:
-          type: integer
-          readOnly: true
         dono:
           type: integer
-          readOnly: true
-        dono_nome:
-          type: string
-          readOnly: true
         nome:
           type: string
           maxLength: 80
@@ -2307,13 +2346,6 @@ components:
           type: string
           format: date
           nullable: true
-        arquivado:
-          type: boolean
-          readOnly: true
-        criado_em:
-          type: string
-          format: date-time
-          readOnly: true
     PatchedConsultaAlterar:
       type: object
       description: 'PATCH: todos opcionais; `veterinario` só é aceite ao gestor (ver
@@ -2327,15 +2359,13 @@ components:
           maxLength: 255
         veterinario:
           type: integer
-    PatchedHorario:
+    PatchedHorarioEscrita:
       type: object
+      description: Forma de escrita OpenAPI; o veterinário é opcional para quem cria
+        o próprio.
       properties:
-        id:
-          type: integer
-          readOnly: true
         veterinario:
           type: integer
-          readOnly: true
         dia_semana:
           allOf:
           - $ref: '#/components/schemas/DiaSemanaEnum'
