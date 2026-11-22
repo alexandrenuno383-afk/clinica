@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import type { Animal } from '@/types'
 import { json, page, problem, stubFetch } from '@/__tests__/fetch-stub'
 import AnimaisView from '../AnimaisView.vue'
+import AnimalDetalheView from '../AnimalDetalheView.vue'
 import AnimalFormView from '../AnimalFormView.vue'
 import { montarEcra } from '@/views/consultas/__tests__/montar'
 
@@ -38,6 +39,8 @@ describe('AnimaisView', () => {
     expect(params.get('page')).toBe('2')
     expect(wrapper.find('h1').text()).toBe('Os meus animais')
     expect(wrapper.find('tr.animal').text()).toContain('Rex')
+    expect(wrapper.find('tr.animal').text()).toContain('Cão')
+    expect(wrapper.find('tr.animal').text()).not.toContain('cao')
   })
 
   it('mostra o estado de carregamento', async () => {
@@ -84,5 +87,29 @@ describe('AnimalFormView', () => {
     expect(wrapper.find('[name="especie"]').element.closest('.field')?.textContent).toContain(
       'Escolha uma opção válida.',
     )
+  })
+})
+
+describe('AnimalDetalheView', () => {
+  it('só arquiva depois de o dono confirmar', async () => {
+    const { calls } = stubFetch({
+      'GET /api/v1/animais/3/': [() => json(200, animal()), () => json(200, animal({ arquivado: true }))],
+      'POST /api/v1/animais/3/arquivar/': () => json(200, animal({ arquivado: true })),
+    })
+    const confirmar = vi.fn<(mensagem?: string) => boolean>().mockReturnValueOnce(false).mockReturnValueOnce(true)
+    vi.stubGlobal('confirm', confirmar)
+    const { wrapper } = await montarEcra(AnimalDetalheView, '/animais/3', 'cliente', { id: 3 })
+    expect(wrapper.find('dl').text()).toContain('Cão')
+    const botao = () => wrapper.findAll('button').find((b) => b.text() === 'Arquivar animal')!
+
+    await botao().trigger('click')
+    await flushPromises()
+    expect(confirmar).toHaveBeenCalledTimes(1)
+    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+
+    await botao().trigger('click')
+    await flushPromises()
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1)
+    expect(wrapper.find('dl').text()).toContain('Arquivado')
   })
 })

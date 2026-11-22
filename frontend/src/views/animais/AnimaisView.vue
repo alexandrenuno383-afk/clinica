@@ -6,6 +6,7 @@ import PaginacaoLista from '@/components/PaginacaoLista.vue'
 import StateView from '@/components/StateView.vue'
 import { useFetch } from '@/composables/useFetch'
 import { useQueryParams } from '@/composables/useQueryParams'
+import { ESPECIES } from '@/formato'
 import { useAuthStore } from '@/stores/auth'
 import type { EspecieAnimal } from '@/types'
 
@@ -62,7 +63,7 @@ watch(() => route.query.search, () => (pesquisa.value = q.texto('search')))
       <tbody>
         <tr v-for="animal in data.results" :key="animal.id" class="animal">
           <td><RouterLink :to="{ name: 'animal', params: { id: animal.id } }">{{ animal.nome }}</RouterLink></td>
-          <td>{{ animal.especie }}</td><td>{{ animal.raca || '—' }}</td>
+          <td>{{ ESPECIES[animal.especie] }}</td><td>{{ animal.raca || '—' }}</td>
           <td>{{ animal.dono_nome }}</td><td>{{ animal.arquivado ? 'Arquivado' : 'Ativo' }}</td>
         </tr>
       </tbody>

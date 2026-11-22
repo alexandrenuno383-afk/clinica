@@ -61,7 +61,7 @@ async function apagar(horario: Horario) {
 <template>
   <h1>{{ auth.isCliente ? 'Horários dos veterinários' : 'Horários' }}</h1>
   <form class="filtros" role="search" @submit.prevent="q.mudar({ search: pesquisa })">
-    <label>Veterinário <input v-model.trim="pesquisa" name="search" placeholder="pesquisar nome" /></label>
+    <label>Pesquisa <input v-model.trim="pesquisa" name="search" placeholder="nome do veterinário" /></label>
     <button type="submit">Pesquisar</button>
     <label>Dia <select name="dia_semana" :value="q.texto('dia_semana')" @change="q.mudar({ dia_semana: ($event.target as HTMLSelectElement).value })"><option value="">Todos</option><option v-for="dia in dias" :key="dia.id" :value="dia.id">{{ dia.nome }}</option></select></label>
     <label>Estado <select name="ativo" :value="q.texto('ativo')" @change="q.mudar({ ativo: ($event.target as HTMLSelectElement).value })"><option value="">Todos</option><option value="true">Ativos</option><option value="false">Inativos</option></select></label>

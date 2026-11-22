@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { api, unwrap } from '@/api/client'
 import StateView from '@/components/StateView.vue'
 import { useFetch } from '@/composables/useFetch'
+import { ESPECIES } from '@/formato'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{ id: number }>()
@@ -20,6 +21,8 @@ const podeEditar = computed(
 
 async function arquivar() {
   if (!data.value) return
+  // Arquivar esconde o animal das listas e de novas consultas: pede confirmação antes
+  if (!window.confirm(`Arquivar ${data.value.nome}? Deixa de aparecer nas listas e em novas consultas.`)) return
   geral.value = null
   aArquivar.value = true
   try {
@@ -38,7 +41,7 @@ async function arquivar() {
     <template v-if="data">
       <h1>{{ data.nome }}</h1>
       <dl>
-        <dt>Espécie</dt><dd>{{ data.especie }}</dd>
+        <dt>Espécie</dt><dd>{{ ESPECIES[data.especie] }}</dd>
         <dt>Raça</dt><dd>{{ data.raca || 'Não indicada' }}</dd>
         <dt>Nascimento</dt><dd>{{ data.data_nascimento || 'Não indicado' }}</dd>
         <dt>Dono</dt><dd>{{ data.dono_nome }}</dd>
