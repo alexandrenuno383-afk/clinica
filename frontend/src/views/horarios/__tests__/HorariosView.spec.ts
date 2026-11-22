@@ -48,6 +48,20 @@ describe('HorariosView', () => {
     expect(wrapper.text()).not.toContain('Editar')
   })
 
+  it('o gestor vê cada filtro com um rótulo distinto', async () => {
+    stubFetch({
+      'GET /api/v1/horarios/': () => page([horario()]),
+      'GET /api/v1/veterinarios/': () => page([veterinaria]),
+    })
+    const { wrapper } = await montarEcra(HorariosView, '/horarios', 'gestor')
+    const rotulo = (name: string) =>
+      wrapper.find(`[name="${name}"]`).element.closest('label')?.textContent?.trim() ?? ''
+    expect(rotulo('search')).toMatch(/^Pesquisa/)
+    expect(rotulo('veterinario')).toMatch(/^Veterinário/)
+    const rotulos = wrapper.findAll('form.filtros label').map((l) => l.text().split(/\s/)[0])
+    expect(new Set(rotulos).size).toBe(rotulos.length)
+  })
+
   it('mostra erros de campo e um conflito geral do servidor', async () => {
     stubFetch({
       'POST /api/v1/horarios/': [
