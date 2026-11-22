@@ -1,4 +1,4 @@
-import type { ConsultaEstado } from '@/types'
+import type { ConsultaEstado, EspecieAnimal } from '@/types'
 
 const DATA_HORA = new Intl.DateTimeFormat('pt-PT', { dateStyle: 'short', timeStyle: 'short' })
 const EUROS = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' })
@@ -17,6 +17,16 @@ export const ESTADOS_CONSULTA: Record<ConsultaEstado, string> = {
   marcada: 'Marcada',
   realizada: 'Realizada',
   cancelada: 'Cancelada',
+}
+
+/** Nome legível da espécie (a API devolve o código: "cao" → "Cão"). */
+export const ESPECIES: Record<EspecieAnimal, string> = {
+  cao: 'Cão',
+  gato: 'Gato',
+  ave: 'Ave',
+  roedor: 'Roedor',
+  reptil: 'Réptil',
+  outro: 'Outro',
 }
 
 /** O estado do URL só se usa se for um dos do enum gerado (senão, sem filtro). */

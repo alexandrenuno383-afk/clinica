@@ -38,6 +38,8 @@ describe('AnimaisView', () => {
     expect(params.get('page')).toBe('2')
     expect(wrapper.find('h1').text()).toBe('Os meus animais')
     expect(wrapper.find('tr.animal').text()).toContain('Rex')
+    expect(wrapper.find('tr.animal').text()).toContain('Cão')
+    expect(wrapper.find('tr.animal').text()).not.toContain('cao')
   })
 
   it('mostra o estado de carregamento', async () => {
