@@ -21,6 +21,8 @@ const podeEditar = computed(
 
 async function arquivar() {
   if (!data.value) return
+  // Arquivar esconde o animal das listas e de novas consultas: pede confirmação antes
+  if (!window.confirm(`Arquivar ${data.value.nome}? Deixa de aparecer nas listas e em novas consultas.`)) return
   geral.value = null
   aArquivar.value = true
   try {
