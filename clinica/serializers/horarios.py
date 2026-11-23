@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from ..models import Horario, Veterinario
 from ..permissions import GESTOR, VETERINARIO, papel
-from ..services.horarios import validar_sem_sobreposicao
+from ..services.horarios import atualizar_horario, criar_horario, validar_sem_sobreposicao
 
 
 class HorarioEscritaSerializer(serializers.ModelSerializer):
@@ -59,3 +59,9 @@ class HorarioSerializer(serializers.ModelSerializer):
                 excluir=instance,
             )
         return attrs
+
+    def create(self, validated_data):
+        return criar_horario(**validated_data)
+
+    def update(self, instance, validated_data):
+        return atualizar_horario(instance, **validated_data)

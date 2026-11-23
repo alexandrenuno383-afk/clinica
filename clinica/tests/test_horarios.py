@@ -1,12 +1,18 @@
 """Regras de acesso, validação e utilização dos horários semanais."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time
+from threading import Barrier
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from clinica.factories import AnimalFactory, HorarioFactory, ServicoFactory
+import pytest
+from django.db import close_old_connections
+from rest_framework.exceptions import ValidationError
+
+from clinica.factories import AnimalFactory, HorarioFactory, ServicoFactory, VeterinarioFactory
 from clinica.models import Horario
-from clinica.services.horarios import veterinario_tem_horario
+from clinica.services.horarios import criar_horario, veterinario_tem_horario
 from clinica.views.horarios import HorarioPermission
 
 HORARIOS = "/api/v1/horarios/"
@@ -72,6 +78,37 @@ def test_sobreposicao_da_400(actors, as_):
     )
     assert resposta.status_code == 400
     assert "hora_inicio" in resposta.data["errors"]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_criacoes_concorrentes_nao_gravam_janelas_sobrepostas():
+    veterinario = VeterinarioFactory()
+    barreira = Barrier(2)
+
+    def criar(inicio, fim):
+        close_old_connections()
+        try:
+            barreira.wait(timeout=5)
+            criar_horario(
+                veterinario=veterinario,
+                dia_semana=Horario.DiaSemana.SEGUNDA,
+                hora_inicio=inicio,
+                hora_fim=fim,
+                ativo=True,
+            )
+            return "criado"
+        except ValidationError:
+            return "sobreposição"
+        finally:
+            close_old_connections()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        resultados = list(
+            pool.map(lambda horas: criar(*horas), [(time(9), time(12)), (time(11), time(13))])
+        )
+
+    assert sorted(resultados) == ["criado", "sobreposição"]
+    assert Horario.objects.filter(veterinario=veterinario, ativo=True).count() == 1
 
 
 def test_veterinario_nao_edita_horario_de_outro(actors, as_):
