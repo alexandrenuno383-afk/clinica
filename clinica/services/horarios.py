@@ -2,7 +2,9 @@
 
 from datetime import timedelta
 
+from django.db import transaction
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from ..models import Horario, Veterinario
 
@@ -25,9 +27,48 @@ def validar_sem_sobreposicao(
     if excluir is not None:
         qs = qs.exclude(pk=excluir.pk)
     if qs.exists():
-        from rest_framework.exceptions import ValidationError
-
         raise ValidationError({"hora_inicio": "Este horário sobrepõe-se a outro horário ativo."})
+
+
+def _bloquear_veterinarios(*ids):
+    """Serializa alterações de horários do mesmo veterinário, incluindo mudanças de dono."""
+    list(Veterinario.objects.select_for_update().filter(pk__in=set(ids)).order_by("pk"))
+
+
+@transaction.atomic
+def criar_horario(**dados) -> Horario:
+    """Valida e cria a janela enquanto mantém bloqueado o veterinário."""
+    veterinario = dados["veterinario"]
+    _bloquear_veterinarios(veterinario.pk)
+    validar_sem_sobreposicao(
+        veterinario=veterinario,
+        dia_semana=dados["dia_semana"],
+        hora_inicio=dados["hora_inicio"],
+        hora_fim=dados["hora_fim"],
+        ativo=dados.get("ativo", True),
+    )
+    return Horario.objects.create(**dados)
+
+
+@transaction.atomic
+def atualizar_horario(horario: Horario, **dados) -> Horario:
+    """Valida e atualiza a janela com os veterinários envolvidos bloqueados."""
+    atual = Horario.objects.select_for_update().get(pk=horario.pk)
+    novo_veterinario = dados.get("veterinario", atual.veterinario)
+    _bloquear_veterinarios(atual.veterinario_id, novo_veterinario.pk)
+
+    for campo, valor in dados.items():
+        setattr(atual, campo, valor)
+    validar_sem_sobreposicao(
+        veterinario=atual.veterinario,
+        dia_semana=atual.dia_semana,
+        hora_inicio=atual.hora_inicio,
+        hora_fim=atual.hora_fim,
+        ativo=atual.ativo,
+        excluir=atual,
+    )
+    atual.save()
+    return atual
 
 
 def veterinario_tem_horario(vet: Veterinario, inicio) -> bool:

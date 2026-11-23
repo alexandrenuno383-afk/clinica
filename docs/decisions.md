@@ -138,9 +138,11 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Pagamentos mudam de estado apenas por ações e com `select_for_update`** — serializa pagamento, confirmação e cancelamento concorrentes. Rejeitado: aceitar o estado ou o valor no corpo.
 - **Horários são janelas semanais; sem janelas ativas mantém-se a regra geral 9h–19h** — permite adotar o calendário gradualmente. Rejeitado: tornar obrigatórios horários antes de os veterinários os configurarem.
 - **Sobreposições são rejeitadas e o intervalo é semiaberto `[início, fim)`** — janelas adjacentes podem encostar sem conflito. Rejeitado: proibir horários que começam exatamente quando o anterior termina.
+- **A validação de sobreposição bloqueia a linha do veterinário com `select_for_update` até gravar a janela** — pedidos simultâneos para o mesmo veterinário são serializados e o segundo revalida contra a janela já gravada. Rejeitado: confiar apenas num `exists()` antes da gravação, que permite uma corrida.
 - **O bloco inteiro da consulta (30 min) tem de caber numa janela ativa** — uma janela até às 12h15 não aceita uma consulta às 12h00. Rejeitado: verificar só a hora de início.
 - **O horário semanal verifica-se ao marcar, ao reagendar e quando o gestor muda o veterinário** — qualquer caminho que mude a agenda respeita a mesma regra. Rejeitado: verificar só no `POST /consultas/`.
 - **Horários com as duas camadas: queryset (o veterinário só vê os seus → 404) e `has_object_permission` (só o dono ou o gestor altera)** — se o queryset mudar, a regra por objeto continua a proteger. Rejeitado: confiar só no queryset.
+- **O OpenAPI de horários usa um serializer de escrita separado do serializer de resposta** — documenta `veterinario` opcional para atribuição pelo gestor e as respostas 400/403/404, mantendo os campos da resposta apenas de leitura. Rejeitado: reutilizar o serializer de resposta como corpo de escrita.
 - **O gestor edita qualquer perfil veterinário, incluindo a especialidade; o `ativo` só muda pela ação `desativar`** — como pede o enunciado ("criar, editar, desativar"), e a desativação continua a fechar também a conta. Rejeitado: deixar o `ativo` editável por PATCH, que desativaria o perfil sem desativar a conta.
 - **O gestor também cancela pagamentos pendentes** — como pede o enunciado ("o dono, se pendente, ou o gestor"); o veterinário só lê. Rejeitado: cancelar só pelo dono.
 - **O seed identifica dados demonstrativos por nomes/códigos estáveis e cria consultas por chave estável** — repetir o comando não multiplica os registos. Rejeitado: dados aleatórios novos em cada execução.
@@ -190,6 +192,8 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 
 ## M2 · Contributos do Nuno
 
+- **As listas de catálogo e animais mantêm pesquisa/paginação no URL e reutilizam os estados e formulários comuns da SPA** — os filtros sobrevivem a F5 e os erros da API aparecem junto aos campos. Rejeitado: estado apenas em memória ou validação duplicada no frontend.
+- **O ecrã de horários mostra os dados permitidos pela API e reserva ações ao gestor e ao veterinário dono** — clientes consultam; a API permanece como autoridade da permissão. Rejeitado: usar apenas esconder botões como controlo de acesso.
 - **O dono vê a ação de pagamento apenas em consulta realizada que pertence a um dos seus animais** — a SPA confirma a relação na API antes de expor a ação; o endpoint continua a decidir autorização. Rejeitado: mostrar a ação indiscriminadamente e depender só do 403.
 - **A gestão de pagamentos é um ecrã separado, restrito ao gestor** — distingue consulta de pagamentos das ações de confirmar/cancelar. Rejeitado: expor controlos de gestão a todos os papéis.
 - **Filtros e paginação ficam no URL** — F5, voltar atrás e partilha do link preservam o ecrã. Rejeitado: estado de pesquisa apenas em memória.
