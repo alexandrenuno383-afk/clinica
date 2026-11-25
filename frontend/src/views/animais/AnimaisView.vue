@@ -64,7 +64,7 @@ watch(() => route.query.search, () => (pesquisa.value = q.texto('search')))
         <tr v-for="animal in data.results" :key="animal.id" class="animal">
           <td><RouterLink :to="{ name: 'animal', params: { id: animal.id } }">{{ animal.nome }}</RouterLink></td>
           <td>{{ ESPECIES[animal.especie] }}</td><td>{{ animal.raca || '—' }}</td>
-          <td>{{ animal.dono_nome }}</td><td>{{ animal.arquivado ? 'Arquivado' : 'Ativo' }}</td>
+          <td>{{ animal.dono_nome }}</td><td><span class="badge" :class="animal.arquivado ? 'status-arquivado' : 'status-ativo'">{{ animal.arquivado ? 'Arquivado' : 'Ativo' }}</span></td>
         </tr>
       </tbody>
     </table>

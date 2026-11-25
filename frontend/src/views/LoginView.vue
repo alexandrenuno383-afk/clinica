@@ -39,26 +39,70 @@ async function submit() {
 </script>
 
 <template>
-  <h1>Entrar</h1>
-  <form class="form" @submit.prevent="submit">
-    <label>
-      Utilizador
-      <input v-model.trim="username" name="username" autocomplete="username" required />
-    </label>
-    <label>
-      Password
-      <input
-        v-model="password"
-        name="password"
-        type="password"
-        autocomplete="current-password"
-        required
-      />
-    </label>
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <button type="submit" :disabled="submitting">
-      {{ submitting ? 'A entrar…' : 'Entrar' }}
-    </button>
-  </form>
-  <p class="hint">Contas de demonstração (seed): gestor, vet.ana, cliente.maria · demo-pass-2026</p>
+  <section class="login-layout">
+    <div class="login-story">
+      <div class="login-story-content">
+        <p class="eyebrow">CUIDADO PARA TODAS AS PATAS</p>
+        <h1>Saúde e carinho, em cada visita.</h1>
+        <p>
+          Um espaço simples para acompanhar consultas, equipa clínica e o bem-estar de cada animal.
+        </p>
+        <div class="login-promise"><span>✦</span> Cuidado próximo. Informação clara.</div>
+      </div>
+      <div class="login-paw" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <ellipse cx="10.5" cy="13" rx="3.4" ry="4.3" />
+          <ellipse cx="18.8" cy="9.5" rx="3.4" ry="4.3" />
+          <ellipse cx="27.4" cy="11.5" rx="3.4" ry="4.3" />
+          <ellipse cx="33" cy="18" rx="3.2" ry="4" />
+          <path d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-heading">
+        <p class="eyebrow">BEM-VINDO DE VOLTA</p>
+        <h2>Entrar</h2>
+        <p>Inicie sessão para aceder ao portal da clínica.</p>
+      </div>
+
+      <p v-if="route.query.registado === '1'" class="ok login-success" role="status">
+        Conta criada com sucesso. Já pode iniciar sessão.
+      </p>
+
+      <form class="form login-form" @submit.prevent="submit">
+        <label for="username">Utilizador</label>
+        <input
+          id="username"
+          v-model.trim="username"
+          name="username"
+          autocomplete="username"
+          placeholder="O seu nome de utilizador"
+          required
+        />
+        <label for="password">Password</label>
+        <input
+          id="password"
+          v-model="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="A sua password"
+          required
+        />
+        <p v-if="error" class="error login-error" role="alert">{{ error }}</p>
+        <button class="button-primary login-submit" type="submit" :disabled="submitting">
+          {{ submitting ? 'A entrar…' : 'Entrar no portal' }}
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <div class="demo-note">
+        <span class="demo-note-icon" aria-hidden="true">i</span>
+        <p><strong>Ambiente de demonstração</strong><br />Use uma das contas de demonstração do projeto.</p>
+      </div>
+      <p class="login-register-link">Ainda não tem conta? <RouterLink :to="{ name: 'registo-conta' }">Criar conta de cliente</RouterLink></p>
+    </div>
+  </section>
 </template>

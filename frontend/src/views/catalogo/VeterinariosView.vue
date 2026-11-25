@@ -35,7 +35,7 @@ watch(() => route.query.search, () => (pesquisa.value = q.texto('search')))
     <label v-if="auth.isGestor">Estado <select name="ativo" :value="q.texto('ativo')" @change="q.mudar({ ativo: ($event.target as HTMLSelectElement).value })"><option value="">Todos</option><option value="true">Ativos</option><option value="false">Inativos</option></select></label>
   </form>
   <StateView :loading="loading" :error="error" :empty="data?.results.length === 0" empty-text="Não há veterinários com estes filtros." @retry="reload">
-    <table v-if="data"><thead><tr><th>Nome</th><th>Especialidade</th><th>Estado</th></tr></thead><tbody><tr v-for="vet in data.results" :key="vet.id" class="veterinario"><td><RouterLink :to="{ name: 'veterinario', params: { id: vet.id } }">{{ vet.nome }}</RouterLink></td><td>{{ vet.especialidade }}</td><td>{{ vet.ativo ? 'Ativo' : 'Inativo' }}</td></tr></tbody></table>
+    <table v-if="data"><thead><tr><th>Nome</th><th>Especialidade</th><th>Estado</th></tr></thead><tbody><tr v-for="vet in data.results" :key="vet.id" class="veterinario"><td><RouterLink :to="{ name: 'veterinario', params: { id: vet.id } }">{{ vet.nome }}</RouterLink></td><td>{{ vet.especialidade }}</td><td><span class="badge" :class="vet.ativo ? 'status-ativo' : 'status-inativo'">{{ vet.ativo ? 'Ativo' : 'Inativo' }}</span></td></tr></tbody></table>
     <PaginacaoLista v-if="data" :page="q.inteiro('page')" :count="data.count" @ir="(page) => q.mudar({ page })" />
   </StateView>
 </template>
