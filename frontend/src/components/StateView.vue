@@ -35,20 +35,8 @@ const mensagem = computed(() => (props.error ? mensagemDeErro(props.error) : '')
     </div>
   </div>
   <div v-else-if="empty" class="state state-empty">
-    <span class="state-symbol state-symbol-soft" aria-hidden="true">✦</span>
-    <div class="state-copy"><strong>Ainda sem resultados</strong><p>{{ emptyText }}</p></div>
+    <span class="state-symbol state-symbol-soft" aria-hidden="true" />
+    <div class="state-copy"><p>{{ emptyText }}</p></div>
   </div>
   <slot v-else />
 </template>
-
-<style scoped>
-.state {
-  padding: 1rem;
-  border: 1px dashed #bbb;
-  border-radius: 6px;
-}
-
-.state-error {
-  border-color: #b00020;
-}
-</style>

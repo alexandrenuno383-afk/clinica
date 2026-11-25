@@ -448,6 +448,8 @@ tfoot th { border-bottom: 0; color: var(--ink); background: #f8faf8; font-size: 
 .state-error .error { color: #97484a; }
 .state-symbol { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border-radius: 11px; color: var(--danger); background: #fbe4df; font-weight: 800; }
 .state-symbol-soft { color: #547d66; background: #e9f3ec; }
+.state-symbol-soft::after { content: '✓'; font-size: 13px; }
+.state-empty .state-copy p { color: var(--ink-soft); font-size: 12px; font-weight: 600; }
 .state-loading { color: var(--muted); font-size: 11px; }
 .state-spinner { width: 19px; height: 19px; flex: 0 0 19px; border: 2px solid #dce9e0; border-top-color: var(--brand); border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
