@@ -32,7 +32,7 @@ watch(() => route.query.search, () => (pesquisa.value = q.texto('search')))
   </form>
   <StateView :loading="loading" :error="error" :empty="data?.results.length === 0" empty-text="Não há serviços com estes filtros." @retry="reload">
     <table v-if="data"><thead><tr><th>Nome</th><th>Código</th><th>Preço</th><th>Duração</th><th>Estado</th></tr></thead>
-      <tbody><tr v-for="servico in data.results" :key="servico.id" class="servico"><td><RouterLink :to="{ name: 'servico', params: { id: servico.id } }">{{ servico.nome }}</RouterLink></td><td>{{ servico.codigo }}</td><td>{{ euros(servico.preco) }}</td><td>{{ servico.duracao_min }} min</td><td>{{ servico.ativo ? 'Ativo' : 'Inativo' }}</td></tr></tbody>
+      <tbody><tr v-for="servico in data.results" :key="servico.id" class="servico"><td><RouterLink :to="{ name: 'servico', params: { id: servico.id } }">{{ servico.nome }}</RouterLink></td><td>{{ servico.codigo }}</td><td>{{ euros(servico.preco) }}</td><td>{{ servico.duracao_min }} min</td><td><span class="badge" :class="servico.ativo ? 'status-ativo' : 'status-inativo'">{{ servico.ativo ? 'Ativo' : 'Inativo' }}</span></td></tr></tbody>
     </table>
     <PaginacaoLista v-if="data" :page="q.inteiro('page')" :count="data.count" @ir="(page) => q.mudar({ page })" />
   </StateView>

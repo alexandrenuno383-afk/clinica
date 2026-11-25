@@ -79,7 +79,7 @@ function cancelar(id: number) {
     <table v-if="data"><thead><tr><th>Data</th><th>Consulta</th><th>Valor</th><th>Método</th><th>Estado</th><th v-if="podeGerir">Ações</th></tr></thead>
       <tbody><tr v-for="pagamento in data.results" :key="pagamento.id" class="pagamento">
         <td>{{ dataHora(pagamento.criado_em) }}</td><td>#{{ pagamento.consulta }} · animal #{{ pagamento.consulta_animal }}</td>
-        <td>{{ euros(pagamento.valor) }}</td><td>{{ rotulosMetodo[pagamento.metodo] }}</td><td>{{ rotulosEstado[pagamento.estado] }}</td>
+        <td>{{ euros(pagamento.valor) }}</td><td>{{ rotulosMetodo[pagamento.metodo] }}</td><td><span class="badge" :class="`status-${pagamento.estado}`">{{ rotulosEstado[pagamento.estado] }}</span></td>
         <td v-if="podeGerir && pagamento.estado === 'pendente'">
           <button type="button" :disabled="acaoEmCurso !== null" @click="executar(pagamento.id, 'confirmar')">{{ acaoEmCurso === pagamento.id ? 'A atualizar…' : 'Confirmar' }}</button>
           <button type="button" :disabled="acaoEmCurso !== null" @click="cancelar(pagamento.id)">Cancelar</button>

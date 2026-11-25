@@ -113,7 +113,7 @@ async function pagar() {
         <dd>{{ data.veterinario_nome }}</dd>
         <dt>Estado</dt>
         <dd>
-          <span class="badge estado">{{ ESTADOS_CONSULTA[data.estado] }}</span>
+          <span class="badge estado" :class="`status-${data.estado}`">{{ ESTADOS_CONSULTA[data.estado] }}</span>
         </dd>
         <dt v-if="data.motivo">Motivo</dt>
         <dd v-if="data.motivo">{{ data.motivo }}</dd>

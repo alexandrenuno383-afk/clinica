@@ -22,23 +22,21 @@ const mensagem = computed(() => (props.error ? mensagemDeErro(props.error) : '')
 </script>
 
 <template>
-  <p v-if="loading" class="state state-loading" role="status">A carregar…</p>
-  <div v-else-if="error" class="state state-error" role="alert">
-    <p class="error">{{ mensagem }}</p>
-    <button type="button" @click="$emit('retry')">Tentar de novo</button>
+  <div v-if="loading" class="state state-loading" role="status">
+    <span class="state-spinner" aria-hidden="true" />
+    <span>A carregar…</span>
   </div>
-  <p v-else-if="empty" class="state state-empty">{{ emptyText }}</p>
+  <div v-else-if="error" class="state state-error" role="alert">
+    <span class="state-symbol" aria-hidden="true">!</span>
+    <div class="state-copy">
+      <strong>Não foi possível carregar esta informação</strong>
+      <p class="error">{{ mensagem }}</p>
+      <button class="button-secondary" type="button" @click="$emit('retry')">Tentar de novo</button>
+    </div>
+  </div>
+  <div v-else-if="empty" class="state state-empty">
+    <span class="state-symbol state-symbol-soft" aria-hidden="true" />
+    <div class="state-copy"><p>{{ emptyText }}</p></div>
+  </div>
   <slot v-else />
 </template>
-
-<style scoped>
-.state {
-  padding: 1rem;
-  border: 1px dashed #bbb;
-  border-radius: 6px;
-}
-
-.state-error {
-  border-color: #b00020;
-}
-</style>

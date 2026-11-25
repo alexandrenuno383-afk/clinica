@@ -22,6 +22,12 @@ const router = createRouter({
       meta: { public: true },
       component: () => import('@/views/LoginView.vue'),
     },
+    {
+      path: '/registo',
+      name: 'registo-conta',
+      meta: { public: true },
+      component: () => import('@/views/RegistoContaView.vue'),
+    },
     // N1 (Nuno): catálogo e animais
     { path: '/animais', name: 'animais', component: () => import('@/views/animais/AnimaisView.vue') },
     { path: '/animais/novo', name: 'animal-novo', component: () => import('@/views/animais/AnimalFormView.vue'), meta: { papeis: ['cliente', 'gestor'] } },
@@ -115,7 +121,9 @@ const router = createRouter({
 export function guard(to: RouteLocationNormalized) {
   const auth = useAuthStore()
   if (to.meta.public) {
-    return to.name === 'login' && auth.isLoggedIn ? { name: 'inicio' } : true
+    return ['login', 'registo-conta'].includes(String(to.name)) && auth.isLoggedIn
+      ? { name: 'inicio' }
+      : true
   }
   if (!auth.isLoggedIn) return { name: 'login', query: { next: to.fullPath } }
   if (to.meta.papeis && !(auth.papel && to.meta.papeis.includes(auth.papel))) {

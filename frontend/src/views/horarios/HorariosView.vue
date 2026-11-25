@@ -73,7 +73,7 @@ async function apagar(horario: Horario) {
     <table v-if="data"><thead><tr><th>Veterinário</th><th>Dia</th><th>Início</th><th>Fim</th><th>Estado</th><th v-if="podeGerir">Ações</th></tr></thead>
       <tbody><tr v-for="horario in data.results" :key="horario.id" class="horario">
         <td>{{ veterinarioNome(horario.veterinario) }}</td><td>{{ dias[horario.dia_semana]?.nome }}</td>
-        <td>{{ horario.hora_inicio.slice(0, 5) }}</td><td>{{ horario.hora_fim.slice(0, 5) }}</td><td>{{ horario.ativo ? 'Ativo' : 'Inativo' }}</td>
+        <td>{{ horario.hora_inicio.slice(0, 5) }}</td><td>{{ horario.hora_fim.slice(0, 5) }}</td><td><span class="badge" :class="horario.ativo ? 'status-ativo' : 'status-inativo'">{{ horario.ativo ? 'Ativo' : 'Inativo' }}</span></td>
         <td v-if="podeGerir"><RouterLink :to="{ name: 'horario-editar', params: { id: horario.id } }">Editar</RouterLink> <button type="button" :disabled="emCurso" @click="apagar(horario)">Apagar</button></td>
       </tr></tbody>
     </table>
