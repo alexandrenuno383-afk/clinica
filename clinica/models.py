@@ -215,6 +215,7 @@ class Pagamento(models.Model):
         ]
         indexes = [
             models.Index(fields=["estado", "criado_em"], name="ix_pagamento_estado_criado"),
+            models.Index(fields=["criado_em", "id"], name="ix_pagamento_criado_id"),
         ]
 
     def __str__(self):
