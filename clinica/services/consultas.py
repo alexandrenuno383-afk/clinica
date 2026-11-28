@@ -5,6 +5,7 @@ SELECT ... FOR UPDATE, para que dois pedidos em simultâneo não façam a mesma
 transição duas vezes (o segundo vê o estado já mudado e recebe 409).
 """
 
+import logging
 from datetime import time, timedelta
 
 from django.db import IntegrityError, transaction
@@ -23,6 +24,9 @@ BLOCO_MIN = 30
 ANTECEDENCIA = timedelta(hours=24)  # para o dono cancelar ou reagendar
 
 HORARIO_OCUPADO = "O veterinário já tem uma consulta marcada nesse horário."
+
+# Ficha 06 (opção B): eventos de negócio como linhas de log estruturado (JSON com LOG_JSON)
+eventos = logging.getLogger("clinica.eventos")
 
 
 def validar_inicio(inicio):
@@ -116,6 +120,18 @@ def criar_consulta(*, user, animal, veterinario, inicio, linhas, motivo=""):
     if any(erros):
         # Erros por linha, na mesma posição do pedido: {"linhas": [{}, {"servico": [...]}]}
         raise ValidationError({"linhas": erros})
+
+    # Só depois do COMMIT: se a transação for desfeita (erro numa linha, horário ocupado),
+    # o evento não sai — o log nunca conta uma consulta que não existe.
+    # Só ids e valores de poucos tipos: nunca nomes, emails, moradas, NIF ou tokens.
+    dados = {
+        "consulta_id": consulta.pk,
+        "estado": consulta.estado,
+        "veterinario_id": veterinario.pk,
+        "user_id": user.pk,
+        "linhas": len(linhas),
+    }
+    transaction.on_commit(lambda: eventos.info("consulta_marcada", extra=dados))
     return consulta
 
 
