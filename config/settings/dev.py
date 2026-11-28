@@ -8,3 +8,8 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 # Email para a consola em dev · email to the console in dev
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Ficha 06 — em desenvolvimento os logs leem-se melhor como texto, com os campos do pedido
+# no fim da linha; LOG_JSON=true no .env para ver o JSON, como em produção
+if not env.bool("LOG_JSON", default=False):
+    LOGGING["handlers"]["console"]["formatter"] = "text"  # noqa: F405

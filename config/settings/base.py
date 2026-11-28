@@ -47,6 +47,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Ficha 06: no fim, para medir a vista e já conhecer o utilizador autenticado
+    "core.middleware.RequestLogMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -144,4 +146,34 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     # O Swagger guarda o token entre recargas da página
     "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
+}
+
+# ---------------------------------------------------------------------------------------
+# Ficha 06 (Aula 09) — logs: tudo para o stdout; quem os guarda é a plataforma (Docker, Loki)
+#   LOG_JSON=true  → uma linha de JSON por evento (o valor por omissão: produção)
+#   LOG_JSON=false → texto legível; é o que dev.py usa, salvo LOG_JSON=true no .env
+# ---------------------------------------------------------------------------------------
+LOG_JSON = env.bool("LOG_JSON", default=True)
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json": {"()": "core.logs.JsonFormatter"},
+        "text": {
+            "()": "core.logs.TextFormatter",
+            "fmt": "{asctime} {levelname:<7} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "json" if LOG_JSON else "text",
+        },
+    },
+    "root": {"handlers": ["console"], "level": env("LOG_LEVEL", default="INFO")},
+    "loggers": {
+        # o runserver já escreve uma linha por pedido; o nosso middleware diz mais
+        "django.server": {"level": "WARNING"},
+    },
 }
