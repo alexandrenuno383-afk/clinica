@@ -7,7 +7,7 @@ As regras de negócio estão em services/consultas.py; aqui fica só o HTTP.
 """
 
 import django_filters
-from django.db.models import DecimalField, F, Prefetch, Sum, Value
+from django.db.models import DecimalField, F, OuterRef, Prefetch, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status, viewsets
@@ -89,11 +89,25 @@ class ConsultaViewSet(viewsets.ModelViewSet):
         # 3 queries por página, seja qual for o tamanho: COUNT, consultas (com animal,
         # veterinário e o total já somado) e as linhas de todas as consultas da página
         linhas = LinhaConsulta.objects.select_related("servico")
-        total = Sum(F("linhas__quantidade") * F("linhas__preco_unitario"), output_field=DINHEIRO)
+        # Ficha 06: o total é uma subquery correlacionada, não annotate(Sum("linhas__…")).
+        # O Sum com JOIN obrigava a juntar TODAS as linhas e a agrupar TODAS as consultas
+        # (GROUP BY) antes de ordenar e cortar 20; o COUNT herdava o mesmo JOIN. Assim o
+        # total só se calcula para as consultas da página, e o count() deixa de fora a
+        # anotação (não é usada em filtros) e fica um COUNT(*) simples.
+        total = (
+            LinhaConsulta.objects.filter(consulta=OuterRef("pk"))
+            .values("consulta")
+            .annotate(soma=Sum(F("quantidade") * F("preco_unitario"), output_field=DINHEIRO))
+            .values("soma")
+        )
         qs = (
             Consulta.objects.select_related("animal", "veterinario")
             .prefetch_related(Prefetch("linhas", queryset=linhas))
-            .annotate(total=Coalesce(total, Value(0, output_field=DINHEIRO)))
+            .annotate(
+                total=Coalesce(
+                    Subquery(total, output_field=DINHEIRO), Value(0, output_field=DINHEIRO)
+                )
+            )
         )
         return queryset_por_papel(self, qs, cliente="animal__dono", veterinario="veterinario__user")
 
