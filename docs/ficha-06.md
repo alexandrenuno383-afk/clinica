@@ -67,7 +67,37 @@ dados.
 | Elemento | Endpoint | Antes (queries · ms BD · mediana) | Depois (queries · ms BD · mediana) | O que mudou |
 |---|---|---|---|---|
 | Tiago | `GET /api/v1/consultas/` | 5 · 383,4 ms · 411,4 ms | 5 · 62,0 ms · 96,3 ms | O `total` passou de `annotate(Sum("linhas__…"))` (JOIN + GROUP BY de todas as consultas) para uma subquery correlacionada que só corre para as 20 da página ([`62cf86b`](https://github.com/alexandrenuno383-afk/clinica/commit/62cf86b27b345e472e8cd338c98d57c71a6da4d2); teste [`5cc1efd`](https://github.com/alexandrenuno383-afk/clinica/commit/5cc1efd124dc91d83eaac4d77c9b3c8eac0b0f79)) |
-| Nuno | | | | |
+| Nuno | `GET /api/v1/pagamentos/` | 4 · 65,2 ms · 87,9 ms | 4 · 10,9 ms · 33,9 ms | Índice em `(criado_em, id)` para a ordenação padrão ([`34b3047`](https://github.com/alexandrenuno383-afk/clinica/commit/34b3047)) |
+
+## Nuno — lista de pagamentos
+
+### Escolha
+
+`/pagamentos/` tinha 4 queries, mas cerca de 69 ms na BD com 20 003 pagamentos.
+O `EXPLAIN (ANALYZE, BUFFERS)` antes da alteração mostrou um `Hash Join` que lia os
+20 003 pagamentos e as 50 005 consultas, seguido de um `Sort` top-N para devolver
+20 registos (80,4 ms de execução).
+
+### Alteração e medição
+
+Foi acrescentado um índice composto em `(criado_em, id)`, as duas colunas da ordenação
+padrão `-criado_em, -id`. O plano passou a fazer `Index Scan Backward` e a juntar só
+os 20 pagamentos da página.
+
+Mesmo seed, gestor, primeira página e `measure.py -n 30` (após 3 pedidos de aquecimento):
+
+| `GET /api/v1/pagamentos/` | Queries | ms na BD | Mediana | p95 |
+|---|---:|---:|---:|---:|
+| antes | 4 | 65,2 | 87,9 | 120,6 |
+| **depois** | 4 | **10,9** | **33,9** | **37,5** |
+
+A mediana desceu **61%** e o número de queries manteve-se em 4. No `EXPLAIN ANALYZE`,
+a página passou de **80,4 ms para 0,5 ms**.
+
+### Teste que conta queries
+
+`clinica/tests/test_ficha06_pagamentos_performance.py` confirma que a lista executa
+as mesmas 2 queries (COUNT + página) com 5 e com 20 pagamentos, sem medir tempo.
 
 ## Tiago — lista de consultas
 
