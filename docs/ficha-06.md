@@ -335,3 +335,35 @@ JIT:
   Timing: Generation 1.091 ms, Inlining 0.000 ms, Optimization 0.641 ms, Emission 14.023 ms, Total 15.756 ms
 Execution Time: 317.132 ms
 ```
+
+## Observabilidade — opção B (log estruturado)
+
+**Escolhemos a B** porque o projeto só precisa de saber o que aconteceu em cada pedido e
+em cada marcação, e isso faz-se com o `logging` da biblioteca-padrão, sem dependências
+nem serviços novos (Prometheus, Grafana) para manter. As linhas em JSON podem ir mais
+tarde para qualquer agregador (Loki, CloudWatch).
+
+- `core/middleware.py` — `RequestLogMiddleware`, no fim do `MIDDLEWARE`: uma linha por
+  pedido (`request_id`, `method`, `path`, `view`, `status`, `duration_ms`, `db_queries`,
+  `db_ms`, `user_id`) e os cabeçalhos `X-Request-ID` e `Server-Timing`. Conta as queries
+  com `connection.execute_wrapper`, que funciona com `DEBUG=False`. Ignora `/api/health/`.
+- `core/logs.py` — `JsonFormatter` (uma linha de JSON; os campos de `extra={…}` passam a
+  chaves) e `TextFormatter` (texto para dev, com os campos em `chave=valor` no fim).
+- `config/settings/base.py` — `LOGGING` com um handler para a consola; `LOG_JSON=true` é o
+  valor por omissão (produção). `dev.py` passa a texto, salvo `LOG_JSON=true` no `.env`.
+- **Evento de negócio** `consulta_marcada` (`clinica/services/consultas.py`,
+  `criar_consulta`), emitido com `transaction.on_commit`: se a marcação for desfeita
+  (linha inválida, horário ocupado), o evento não sai.
+
+Linha real (`LOG_JSON=true`, `POST /api/v1/consultas/` como `cliente.maria`):
+
+```json
+{"ts": "2026-11-28T11:38:40.417+00:00", "level": "INFO", "logger": "clinica.eventos", "event": "consulta_marcada", "consulta_id": 100014, "estado": "marcada", "veterinario_id": 1, "user_id": 3, "linhas": 1}
+{"ts": "2026-11-28T11:38:40.428+00:00", "level": "INFO", "logger": "clinica.request", "event": "request", "request_id": "34648b8a73f4", "method": "POST", "path": "/api/v1/consultas/", "view": "consulta-list", "status": 201, "duration_ms": 60.8, "db_queries": 14, "db_ms": 25.4, "user_id": 3}
+```
+
+**Sem dados pessoais:** só ids, estados e números. Nunca nomes, emails, moradas, NIF ou
+tokens. Os logs são copiados para muitos sítios, guardados durante meses e lidos por
+quem opera o sistema, e um id só se liga a uma pessoa com acesso à base de dados (RGPD:
+minimização). O teste `clinica/tests/test_ficha06_eventos.py` confirma que o nome do
+animal, o username e o email do dono e o nome do veterinário não aparecem na linha.
