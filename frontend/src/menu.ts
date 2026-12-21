@@ -20,6 +20,7 @@ export const MENU: ItemMenu[] = [
   { label: 'Veterinários', to: { name: 'veterinarios' } },
   // F1 (Tiago): consultas
   { label: 'Consultas', to: { name: 'consultas' } },
+  { label: 'Assistente IA', to: { name: 'assistente' } },
   { label: 'Nova consulta', to: { name: 'consulta-nova' }, papeis: ['cliente', 'gestor'] },
   // N2 (Nuno): leitura para os papéis aceites pela API; gestão só para o gestor.
   { label: 'Pagamentos', to: { name: 'pagamentos' } },

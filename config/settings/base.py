@@ -122,10 +122,18 @@ REST_FRAMEWORK = {
     # Fechado por omissão: cada vista que abre tem de o dizer explicitamente
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     # auth: login (força bruta); registo: criação de contas por anónimos
-    "DEFAULT_THROTTLE_RATES": {"auth": "10/minute", "registo": "10/hour"},
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": "10/minute",
+        "registo": "10/hour",
+        "assistente": "10/hour",
+    },
     # Erros no formato RFC 9457 (application/problem+json)
     "EXCEPTION_HANDLER": "core.exceptions.problem_details_handler",
 }
+
+# Assistente de agenda: a chave é configurada só no ambiente do backend.
+GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
+GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.5-flash-lite")
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),

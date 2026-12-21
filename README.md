@@ -57,6 +57,10 @@ docker compose -f compose.prod.yaml exec backend python manage.py createsuperuse
 
 O `.env.example` usa HTTP local e desativa as opções HTTPS; configura HTTPS antes de publicar a stack num servidor.
 
+### Assistente da clínica (M3)
+
+O assistente está disponível a clientes, veterinários e gestores em `/assistente`. Pode consultar animais, consultas, horários, pagamentos, serviços, veterinários, perfil e registos clínicos; o gestor também pode consultar a lista de utilizadores. Cada ferramenta aplica no backend os mesmos filtros de leitura por papel usados pela API. Os dados clínicos só são enviados ao Gemini quando a pergunta pede essa área e apenas dentro do âmbito autorizado ao utilizador. O assistente só lê: não cria, altera, cancela nem confirma registos; não dá diagnósticos; e horários semanais não garantem uma vaga livre. As consultas são Django ORM com campos e filtros fixos; nenhum SQL, nome de tabela ou lookup vindo do modelo é executado. Para ativar, define `GEMINI_API_KEY` no `.env` local e reconstrói a stack com `docker compose -f compose.prod.yaml up --build -d backend frontend`. A chave fica no backend; nunca a coloques no frontend nem no Git.
+
 ## Credenciais de demonstração
 
 Todas as contas de demonstração usam a password `demo-pass-2026`.
@@ -132,3 +136,5 @@ O `seed` é idempotente. Para criar mais animais de investigação em lote, usa 
 Usámos Claude Code (Anthropic) para apoiar a geração e revisão de código e testes a partir de especificações definidas pelo grupo. Cada membro reviu o seu trabalho e os PRs do outro.
 
 **Nuno Alexandre:** usei OpenAI Codex como apoio para analisar e implementar partes de animais, veterinários, serviços, pagamentos, horários, seed e frontend; investigar a concorrência na validação de horários; acrescentar o registo público de clientes; preparar a configuração de produção com Docker e Nginx; e rever documentação. Pedi explicações, propostas de implementação e ajuda a localizar erros. Revisei as alterações antes de as integrar e usei as verificações automatizadas e o CI aplicáveis ao código. As decisões funcionais e a responsabilidade pelo código final são minhas.
+
+Na valorização M3, usei o Codex para apoiar a integração do Gemini no backend, implementar ferramentas de leitura filtradas por papel e montar o ecrã do assistente. O backend executa consultas ORM fixas com o utilizador autenticado; só envia ao modelo as áreas pedidas e autorizadas, e a chave fica em variável de ambiente do servidor.

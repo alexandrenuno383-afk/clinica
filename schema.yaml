@@ -227,6 +227,42 @@ paths:
           description: No response body
         '404':
           description: O animal não existe ou não é visível para quem chama.
+  /api/v1/assistente/:
+    post:
+      operationId: v1_assistente_create
+      description: Responde em linguagem natural sobre dados da clínica que o papel
+        autenticado pode consultar. As ferramentas de leitura aplicam filtros por
+        papel no backend.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerguntaAssistente'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PerguntaAssistente'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PerguntaAssistente'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaAssistente'
+          description: ''
+        '400':
+          description: Pergunta vazia ou demasiado longa.
+        '403':
+          description: Papel não autorizado.
+        '503':
+          description: Assistente não configurado ou indisponível.
   /api/v1/auth/logout/:
     post:
       operationId: v1_auth_logout_create
@@ -2502,6 +2538,14 @@ components:
         ativo:
           type: boolean
           readOnly: true
+    PerguntaAssistente:
+      type: object
+      properties:
+        pergunta:
+          type: string
+          maxLength: 500
+      required:
+      - pergunta
     Registo:
       type: object
       description: 'POST /auth/registo/: cria uma conta de cliente (sem grupos).'
@@ -2583,6 +2627,13 @@ components:
       - id
       - peso_kg
       - tratamento
+    RespostaAssistente:
+      type: object
+      properties:
+        resposta:
+          type: string
+      required:
+      - resposta
     Servico:
       type: object
       properties:
