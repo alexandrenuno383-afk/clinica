@@ -15,6 +15,27 @@ const { data, error, loading, reload } = useFetch(() =>
 
 <template>
   <StateView :loading="loading" :error="error" @retry="reload">
-    <template v-if="data"><h1>{{ data.nome }}</h1><dl><dt>Especialidade</dt><dd>{{ data.especialidade }}</dd><dt>Estado</dt><dd>{{ data.ativo ? 'Ativo' : 'Inativo' }}</dd><template v-if="!auth.isCliente"><dt>Utilizador</dt><dd>{{ data.username }}</dd><dt>Email</dt><dd>{{ data.email }}</dd><dt>Cédula</dt><dd>{{ data.cedula }}</dd><dt>Telefone</dt><dd>{{ data.telefone || 'Não indicado' }}</dd></template></dl><button type="button" @click="router.push({ name: 'veterinarios' })">Voltar aos veterinários</button></template>
+    <template v-if="data"
+      ><h1>{{ data.nome }}</h1>
+      <dl>
+        <dt>Especialidade</dt>
+        <dd>{{ data.especialidade }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ data.ativo ? 'Ativo' : 'Inativo' }}</dd>
+        <template v-if="!auth.isCliente"
+          ><dt>Utilizador</dt>
+          <dd>{{ data.username }}</dd>
+          <dt>Email</dt>
+          <dd>{{ data.email }}</dd>
+          <dt>Cédula</dt>
+          <dd>{{ data.cedula }}</dd>
+          <dt>Telefone</dt>
+          <dd>{{ data.telefone || 'Não indicado' }}</dd></template
+        >
+      </dl>
+      <button type="button" @click="router.push({ name: 'veterinarios' })">
+        Voltar aos veterinários
+      </button></template
+    >
   </StateView>
 </template>

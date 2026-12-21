@@ -1,4 +1,4 @@
-# Clínica veterinária · DWFA (M1 + M2)
+# Clínica veterinária · DWFA (M1 + M2 + M3)
 
 [![CI](https://github.com/alexandrenuno383-afk/clinica/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alexandrenuno383-afk/clinica/actions/workflows/ci.yml)
 
@@ -40,13 +40,19 @@ A SPA fica em `http://localhost:5173`. Mantém a API e a base de dados iniciadas
 
 ### Stack local de produção
 
-Para validar as imagens de produção (SPA em `http://localhost`, API encaminhada pelo Nginx):
+Para validar as imagens de produção (SPA em `http://localhost`, API encaminhada pelo Nginx e administração em `http://localhost/admin/`):
 
 ```bash
 cp .env.example .env
 docker compose -f compose.prod.yaml up --build -d
 docker compose -f compose.prod.yaml exec backend python manage.py migrate
 docker compose -f compose.prod.yaml exec backend python manage.py seed
+```
+
+O backend corre `collectstatic` ao arrancar; o Nginx serve os ficheiros em `/static/` e encaminha `/api/` e `/admin/` para o backend. Para entrar no admin, cria uma conta de staff/superuser:
+
+```bash
+docker compose -f compose.prod.yaml exec backend python manage.py createsuperuser
 ```
 
 O `.env.example` usa HTTP local e desativa as opções HTTPS; configura HTTPS antes de publicar a stack num servidor.
@@ -123,4 +129,6 @@ O `seed` é idempotente. Para criar mais animais de investigação em lote, usa 
 
 ## Declaração de IA
 
-Usámos Claude Code (Anthropic) para gerar código e testes a partir de uma especificação escrita por nós; todo o código foi revisto, corrido e testado localmente e no CI antes de cada merge; cada membro reviu os PRs do outro.
+Usámos Claude Code (Anthropic) para apoiar a geração e revisão de código e testes a partir de especificações definidas pelo grupo. Cada membro reviu o seu trabalho e os PRs do outro.
+
+**Nuno Alexandre:** usei OpenAI Codex como apoio para analisar e implementar partes de animais, veterinários, serviços, pagamentos, horários, seed e frontend; investigar a concorrência na validação de horários; acrescentar o registo público de clientes; preparar a configuração de produção com Docker e Nginx; e rever documentação. Pedi explicações, propostas de implementação e ajuda a localizar erros. Revisei as alterações antes de as integrar e usei as verificações automatizadas e o CI aplicáveis ao código. As decisões funcionais e a responsabilidade pelo código final são minhas.

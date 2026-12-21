@@ -19,8 +19,10 @@ WORKDIR /app
 RUN addgroup --system app && adduser --system --ingroup app app
 COPY --from=builder /app/.venv /app/.venv
 COPY --chown=app:app . /app
+RUN mkdir -p /app/staticfiles && chown app:app /app/staticfiles
 
 USER app
 EXPOSE 8000
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-", "--error-logfile", "-"]
+COPY --chown=app:app --chmod=755 docker-entrypoint.sh /app/docker-entrypoint.sh
+CMD ["/app/docker-entrypoint.sh"]

@@ -24,6 +24,8 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.prod
       DEBUG: "False"
       DATABASE_URL: postgres://${POSTGRES_USER:-dwfa}:${POSTGRES_PASSWORD:-dwfa}@db:5432/${POSTGRES_DB:-dwfa}
+    volumes:
+      - staticfiles-prod:/app/staticfiles
     depends_on:
       db:
         condition: service_healthy
@@ -46,8 +48,11 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    volumes:
+      - staticfiles-prod:/usr/share/nginx/html/static:ro
     ports:
       - "80:80"
 
 volumes:
   pgdata-prod: {}
+  staticfiles-prod: {}

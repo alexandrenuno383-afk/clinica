@@ -13,6 +13,7 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
+    "format:check": "prettier --check 'src/**/*.vue'",
     "format": "prettier --write --experimental-cli src/",
     "gen:api": "openapi-typescript ../schema.yaml -o src/api/schema.d.ts --read-write-markers"
   },

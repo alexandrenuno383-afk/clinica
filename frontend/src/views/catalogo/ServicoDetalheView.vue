@@ -14,6 +14,21 @@ const { data, error, loading, reload } = useFetch(() =>
 
 <template>
   <StateView :loading="loading" :error="error" @retry="reload">
-    <template v-if="data"><h1>{{ data.nome }}</h1><dl><dt>Código</dt><dd>{{ data.codigo }}</dd><dt>Preço</dt><dd>{{ euros(data.preco) }}</dd><dt>Duração</dt><dd>{{ data.duracao_min }} minutos</dd><dt>Estado</dt><dd>{{ data.ativo ? 'Ativo' : 'Inativo' }}</dd></dl><button type="button" @click="router.push({ name: 'servicos' })">Voltar aos serviços</button></template>
+    <template v-if="data"
+      ><h1>{{ data.nome }}</h1>
+      <dl>
+        <dt>Código</dt>
+        <dd>{{ data.codigo }}</dd>
+        <dt>Preço</dt>
+        <dd>{{ euros(data.preco) }}</dd>
+        <dt>Duração</dt>
+        <dd>{{ data.duracao_min }} minutos</dd>
+        <dt>Estado</dt>
+        <dd>{{ data.ativo ? 'Ativo' : 'Inativo' }}</dd>
+      </dl>
+      <button type="button" @click="router.push({ name: 'servicos' })">
+        Voltar aos serviços
+      </button></template
+    >
   </StateView>
 </template>

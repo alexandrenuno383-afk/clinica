@@ -108,7 +108,9 @@ watch(
           <td>{{ c.animal_nome }}</td>
           <td>{{ c.veterinario_nome }}</td>
           <td>
-            <span class="badge" :class="`status-${c.estado}`">{{ ESTADOS_CONSULTA[c.estado] }}</span>
+            <span class="badge" :class="`status-${c.estado}`">{{
+              ESTADOS_CONSULTA[c.estado]
+            }}</span>
           </td>
           <td>{{ euros(c.total) }}</td>
         </tr>
