@@ -76,7 +76,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Responde em linguagem natural sobre consultas futuras do cliente ou do veterinário autenticado. O gestor não usa este MVP. */
+        /** @description Responde em linguagem natural sobre dados da clínica que o papel autenticado pode consultar. As ferramentas de leitura aplicam filtros por papel no backend. */
         post: operations["v1_assistente_create"];
         delete?: never;
         options?: never;
@@ -1332,7 +1332,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Apenas clientes e veterinários. */
+            /** @description Papel não autorizado. */
             403: {
                 headers: {
                     [name: string]: unknown;
