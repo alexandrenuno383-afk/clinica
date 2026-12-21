@@ -24,7 +24,10 @@ const animal = useFetch(async () => {
   return unwrap(api.GET('/api/v1/animais/{id}/', { params: { path: { id: consulta.animal } } }))
 })
 const podePagar = computed(
-  () => auth.isCliente && data.value?.estado === 'realizada' && animal.data.value?.dono === auth.user?.id,
+  () =>
+    auth.isCliente &&
+    data.value?.estado === 'realizada' &&
+    animal.data.value?.dono === auth.user?.id,
 )
 const metodo = ref<MetodoPagamento>('multibanco')
 
@@ -113,7 +116,9 @@ async function pagar() {
         <dd>{{ data.veterinario_nome }}</dd>
         <dt>Estado</dt>
         <dd>
-          <span class="badge estado" :class="`status-${data.estado}`">{{ ESTADOS_CONSULTA[data.estado] }}</span>
+          <span class="badge estado" :class="`status-${data.estado}`">{{
+            ESTADOS_CONSULTA[data.estado]
+          }}</span>
         </dd>
         <dt v-if="data.motivo">Motivo</dt>
         <dd v-if="data.motivo">{{ data.motivo }}</dd>

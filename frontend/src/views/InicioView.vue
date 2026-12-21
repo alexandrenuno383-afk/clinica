@@ -19,7 +19,10 @@ const descricoes: Record<string, string> = {
 const atalhos = computed(() =>
   menuPara(auth.papel)
     .filter((item) => item.label !== 'Início')
-    .map((item) => ({ ...item, descricao: descricoes[item.label] ?? 'Aceda a esta área da clínica.' })),
+    .map((item) => ({
+      ...item,
+      descricao: descricoes[item.label] ?? 'Aceda a esta área da clínica.',
+    })),
 )
 const saudacao = computed(() => {
   if (auth.isGestor) return 'A clínica, sob o seu cuidado.'
@@ -50,10 +53,14 @@ const saudacao = computed(() => {
           <ellipse cx="18.8" cy="9.5" rx="3.4" ry="4.3" />
           <ellipse cx="27.4" cy="11.5" rx="3.4" ry="4.3" />
           <ellipse cx="33" cy="18" rx="3.2" ry="4" />
-          <path d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z" />
+          <path
+            d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z"
+          />
         </svg>
       </span>
-      <div class="art-note"><span class="art-note-mark">+</span><span>Bem-estar<br />em primeiro lugar</span></div>
+      <div class="art-note">
+        <span class="art-note-mark">+</span><span>Bem-estar<br />em primeiro lugar</span>
+      </div>
     </div>
   </section>
 
@@ -67,7 +74,12 @@ const saudacao = computed(() => {
     </div>
 
     <div v-if="atalhos.length" class="shortcut-grid">
-      <RouterLink v-for="(item, index) in atalhos" :key="item.label" :to="item.to" class="shortcut-card">
+      <RouterLink
+        v-for="(item, index) in atalhos"
+        :key="item.label"
+        :to="item.to"
+        class="shortcut-card"
+      >
         <span class="shortcut-icon" :class="`shortcut-icon-${index % 4}`" aria-hidden="true">
           {{ item.label.slice(0, 2).toLocaleUpperCase('pt-PT') }}
         </span>

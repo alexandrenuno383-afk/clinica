@@ -36,7 +36,9 @@ const mensagem = computed(() => (props.error ? mensagemDeErro(props.error) : '')
   </div>
   <div v-else-if="empty" class="state state-empty">
     <span class="state-symbol state-symbol-soft" aria-hidden="true" />
-    <div class="state-copy"><p>{{ emptyText }}</p></div>
+    <div class="state-copy">
+      <p>{{ emptyText }}</p>
+    </div>
   </div>
   <slot v-else />
 </template>

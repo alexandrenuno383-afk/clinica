@@ -16,17 +16,27 @@ const { data, error, loading, reload } = useFetch(() =>
 const geral = ref<string | null>(null)
 const aArquivar = ref(false)
 const podeEditar = computed(
-  () => !!data.value && !data.value.arquivado && (auth.isGestor || (auth.isCliente && data.value.dono === auth.user?.id)),
+  () =>
+    !!data.value &&
+    !data.value.arquivado &&
+    (auth.isGestor || (auth.isCliente && data.value.dono === auth.user?.id)),
 )
 
 async function arquivar() {
   if (!data.value) return
   // Arquivar esconde o animal das listas e de novas consultas: pede confirmação antes
-  if (!window.confirm(`Arquivar ${data.value.nome}? Deixa de aparecer nas listas e em novas consultas.`)) return
+  if (
+    !window.confirm(
+      `Arquivar ${data.value.nome}? Deixa de aparecer nas listas e em novas consultas.`,
+    )
+  )
+    return
   geral.value = null
   aArquivar.value = true
   try {
-    await unwrap(api.POST('/api/v1/animais/{id}/arquivar/', { params: { path: { id: data.value.id } } }))
+    await unwrap(
+      api.POST('/api/v1/animais/{id}/arquivar/', { params: { path: { id: data.value.id } } }),
+    )
     await reload()
   } catch (e) {
     geral.value = e instanceof Error ? e.message : 'Não foi possível arquivar o animal.'
@@ -41,14 +51,21 @@ async function arquivar() {
     <template v-if="data">
       <h1>{{ data.nome }}</h1>
       <dl>
-        <dt>Espécie</dt><dd>{{ ESPECIES[data.especie] }}</dd>
-        <dt>Raça</dt><dd>{{ data.raca || 'Não indicada' }}</dd>
-        <dt>Nascimento</dt><dd>{{ data.data_nascimento || 'Não indicado' }}</dd>
-        <dt>Dono</dt><dd>{{ data.dono_nome }}</dd>
-        <dt>Estado</dt><dd>{{ data.arquivado ? 'Arquivado' : 'Ativo' }}</dd>
+        <dt>Espécie</dt>
+        <dd>{{ ESPECIES[data.especie] }}</dd>
+        <dt>Raça</dt>
+        <dd>{{ data.raca || 'Não indicada' }}</dd>
+        <dt>Nascimento</dt>
+        <dd>{{ data.data_nascimento || 'Não indicado' }}</dd>
+        <dt>Dono</dt>
+        <dd>{{ data.dono_nome }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ data.arquivado ? 'Arquivado' : 'Ativo' }}</dd>
       </dl>
       <p v-if="geral" class="error" role="alert">{{ geral }}</p>
-      <RouterLink v-if="podeEditar" :to="{ name: 'animal-editar', params: { id: data.id } }">Editar</RouterLink>
+      <RouterLink v-if="podeEditar" :to="{ name: 'animal-editar', params: { id: data.id } }"
+        >Editar</RouterLink
+      >
       <button v-if="podeEditar" type="button" :disabled="aArquivar" @click="arquivar">
         {{ aArquivar ? 'A arquivar…' : 'Arquivar animal' }}
       </button>

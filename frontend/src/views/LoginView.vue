@@ -55,7 +55,9 @@ async function submit() {
           <ellipse cx="18.8" cy="9.5" rx="3.4" ry="4.3" />
           <ellipse cx="27.4" cy="11.5" rx="3.4" ry="4.3" />
           <ellipse cx="33" cy="18" rx="3.2" ry="4" />
-          <path d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z" />
+          <path
+            d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z"
+          />
         </svg>
       </div>
     </div>
@@ -100,9 +102,15 @@ async function submit() {
 
       <div class="demo-note">
         <span class="demo-note-icon" aria-hidden="true">i</span>
-        <p><strong>Ambiente de demonstração</strong><br />Use uma das contas de demonstração do projeto.</p>
+        <p>
+          <strong>Ambiente de demonstração</strong><br />Use uma das contas de demonstração do
+          projeto.
+        </p>
       </div>
-      <p class="login-register-link">Ainda não tem conta? <RouterLink :to="{ name: 'registo-conta' }">Criar conta de cliente</RouterLink></p>
+      <p class="login-register-link">
+        Ainda não tem conta?
+        <RouterLink :to="{ name: 'registo-conta' }">Criar conta de cliente</RouterLink>
+      </p>
     </div>
   </section>
 </template>

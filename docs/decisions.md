@@ -213,3 +213,10 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Backend em imagem multi-stage com `uv sync --frozen` e Gunicorn, a correr como utilizador sem privilégios** — dependências repetíveis e servidor WSGI próprio; rejeitado: `runserver` em produção.
 - **Nginx serve o `dist/` e encaminha `/api/` para o backend na mesma origem** — o fallback para `index.html` permite recarregar rotas Vue; rejeitado: CORS e um servidor público separado para a API.
 - **As opções HTTPS vêm do ambiente e são seguras por omissão no `prod.py`** — `.env.example` desativa SSL, cookies Secure e HSTS apenas para o exercício local em HTTP; rejeitado: retirar as proteções do código para conseguir testar em localhost.
+
+## M3 · frontend e operação local (Nuno)
+
+- **Os componentes Vue são formatados com Prettier e verificados no CI** — templates legíveis e estilo uniforme sem depender de revisão visual; rejeitado: formatar apenas ficheiros novos ou à mão.
+- **O backend corre `collectstatic` ao arrancar e partilha `STATIC_ROOT` com o Nginx** — o Nginx entrega `/static/` diretamente, incluindo os recursos do admin; rejeitado: enviar estáticos pelo Gunicorn em cada pedido.
+- **O Nginx encaminha `/admin/` para o mesmo backend da API** — o Django admin fica na mesma origem e usa os estáticos publicados em `/static/`; rejeitado: expor uma segunda porta de administração.
+- **A declaração de IA identifica ferramenta e uso por membro** — explicita onde Codex apoiou a análise, implementação, depuração e documentação das contribuições do Nuno; rejeitado: uma declaração coletiva sem atribuição.

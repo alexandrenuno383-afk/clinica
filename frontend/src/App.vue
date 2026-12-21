@@ -46,7 +46,9 @@ async function logout() {
             <ellipse cx="18.8" cy="9.5" rx="3.4" ry="4.3" />
             <ellipse cx="27.4" cy="11.5" rx="3.4" ry="4.3" />
             <ellipse cx="33" cy="18" rx="3.2" ry="4" />
-            <path d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z" />
+            <path
+              d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z"
+            />
           </svg>
         </span>
         <span class="brand-copy">
@@ -82,10 +84,14 @@ async function logout() {
               <ellipse cx="18.8" cy="9.5" rx="3.4" ry="4.3" />
               <ellipse cx="27.4" cy="11.5" rx="3.4" ry="4.3" />
               <ellipse cx="33" cy="18" rx="3.2" ry="4" />
-              <path d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z" />
+              <path
+                d="M20.4 18.1c-5.1 0-10.2 6.2-9 11.1.7 2.9 3.5 3.7 6.2 2.4 1.8-.9 3.8-.9 5.7 0 2.8 1.3 5.5.5 6.2-2.4 1.2-4.9-3.9-11.1-9.1-11.1Z"
+              />
             </svg>
           </span>
-          <span class="brand-copy"><strong>Clínica Vet</strong><small>Cuidado que se sente</small></span>
+          <span class="brand-copy"
+            ><strong>Clínica Vet</strong><small>Cuidado que se sente</small></span
+          >
         </RouterLink>
 
         <div v-else class="topbar-context">
@@ -96,13 +102,18 @@ async function logout() {
         <div v-if="auth.isLoggedIn" class="topbar-actions">
           <div class="user-card">
             <span class="user-avatar" aria-hidden="true">{{ iniciais }}</span>
-            <span class="user-copy"><strong>{{ nome }}</strong><small>{{ papelLabel }}</small></span>
+            <span class="user-copy"
+              ><strong>{{ nome }}</strong
+              ><small>{{ papelLabel }}</small></span
+            >
           </div>
           <button class="button-quiet logout-button" type="button" @click="logout">
             <span aria-hidden="true">↗</span> Sair
           </button>
         </div>
-        <RouterLink v-else class="topbar-login" to="/login">Área reservada <span aria-hidden="true">→</span></RouterLink>
+        <RouterLink v-else class="topbar-login" to="/login"
+          >Área reservada <span aria-hidden="true">→</span></RouterLink
+        >
       </header>
 
       <main id="conteudo" class="page-content">
