@@ -102,7 +102,7 @@ class ConsultaViewSet(viewsets.ModelViewSet):
             .values("soma")
         )
         qs = (
-            Consulta.objects.select_related("animal", "veterinario")
+            Consulta.objects.select_related("animal", "veterinario", "pagamento")
             .prefetch_related(Prefetch("linhas", queryset=linhas))
             .annotate(
                 total=Coalesce(
@@ -159,7 +159,8 @@ class ConsultaViewSet(viewsets.ModelViewSet):
         request=PagarConsultaSerializer,
         responses={201: PagamentoSerializer, 400: R400, 403: None, 404: R404, 409: R409},
         description=(
-            "Cria o pagamento pendente com o total calculado a partir das linhas da consulta."
+            "Cria o pagamento pendente com o total calculado a partir das linhas da consulta; "
+            "um pagamento cancelado é reaberto com nova referência."
         ),
     )
     @action(detail=True, methods=["post"])

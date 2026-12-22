@@ -60,6 +60,24 @@ describe('ConsultaDetalheView', () => {
     expect(marcada.wrapper.findAll('button').some((button) => button.text() === 'Pagar')).toBe(false)
   })
 
+  it.each(['pendente', 'pago'] as const)(
+    'não mostra «Pagar» quando o pagamento está %s',
+    async (pagamento_estado) => {
+      stubFetch({
+        'GET /api/v1/consultas/7/': () =>
+          json(200, consulta({ estado: 'realizada', pagamento_estado })),
+        'GET /api/v1/animais/3/': () => json(200, {
+          id: 3, dono: 1, dono_nome: 'cliente', nome: 'Rex', especie: 'cao',
+          arquivado: false, criado_em: '2030-01-01T10:00:00Z',
+        }),
+      })
+      const { wrapper } = await montarEcra(ConsultaDetalheView, '/consultas/7', 'cliente', {
+        id: 7,
+      })
+      expect(wrapper.findAll('button').some((button) => button.text() === 'Pagar')).toBe(false)
+    },
+  )
+
   it('realizar atualiza o estado com a resposta da API', async () => {
     stubFetch({
       'GET /api/v1/consultas/7/': () => json(200, consulta()),

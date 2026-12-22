@@ -28,6 +28,8 @@ const podePagar = computed(
   () =>
     auth.isCliente &&
     data.value?.estado === 'realizada' &&
+    data.value.pagamento_estado !== 'pendente' &&
+    data.value.pagamento_estado !== 'pago' &&
     animal.data.value?.dono === auth.user?.id,
 )
 const metodo = ref<MetodoPagamento>('multibanco')

@@ -28,6 +28,36 @@ const veterinaria = {
 }
 
 describe('HorariosView', () => {
+  it('mostra o 403 devolvido pela API ao carregar os horários', async () => {
+    stubFetch({
+      'GET /api/v1/horarios/': () => problem(403, 'Não tem autorização para consultar horários.'),
+    })
+    const { wrapper } = await montarEcra(HorariosView, '/horarios', 'cliente')
+    expect(wrapper.find('[role="alert"]').text()).toContain(
+      'Não tem permissão para isto.',
+    )
+  })
+
+  it('«Tentar de novo» recupera de um erro e volta a mostrar a lista', async () => {
+    const { calls } = stubFetch({
+      'GET /api/v1/horarios/': [
+        () => problem(503, 'Serviço temporariamente indisponível.'),
+        () => page([horario()]),
+      ],
+      'GET /api/v1/veterinarios/': () => page([veterinaria]),
+    })
+    const { wrapper } = await montarEcra(HorariosView, '/horarios', 'cliente')
+    expect(wrapper.find('[role="alert"]').text()).toContain('Erro no servidor (503).')
+
+    await wrapper.find('[role="alert"] button').trigger('click')
+    await flushPromises()
+
+    expect(calls.filter((call) => new URL(call.url).pathname === '/api/v1/horarios/')).toHaveLength(
+      2,
+    )
+    expect(wrapper.find('tr.horario').text()).toContain('Dra. Ana')
+  })
+
   it('filtra usando os parâmetros do URL e só deixa leitura ao cliente', async () => {
     const { calls } = stubFetch({
       'GET /api/v1/horarios/': () => page([horario()]),

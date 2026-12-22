@@ -595,7 +595,7 @@ paths:
     post:
       operationId: v1_consultas_pagar_create
       description: Cria o pagamento pendente com o total calculado a partir das linhas
-        da consulta.
+        da consulta; um pagamento cancelado é reaberto com nova referência.
       parameters:
       - in: path
         name: id
@@ -1884,6 +1884,12 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           readOnly: true
+        pagamento_estado:
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/PagamentoEstadoEnum'
+          - $ref: '#/components/schemas/NullEnum'
         criada_por:
           type: integer
           readOnly: true
@@ -1907,6 +1913,7 @@ components:
       - inicio
       - linhas
       - motivo
+      - pagamento_estado
       - total
       - veterinario
       - veterinario_nome
@@ -2153,6 +2160,9 @@ components:
       required:
       - password_atual
       - password_nova
+    NullEnum:
+      enum:
+      - null
     Pagamento:
       type: object
       properties:

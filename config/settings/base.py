@@ -185,6 +185,11 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "DWFA 2026/27 · ISLA Gaia · M1",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # O mesmo enum aparece como `estado` no pagamento e como `pagamento_estado`
+    # na consulta; fixa um nome único no schema e no cliente OpenAPI gerado.
+    "ENUM_NAME_OVERRIDES": {
+        "PagamentoEstadoEnum": "clinica.models.Pagamento.Estado",
+    },
     # O Swagger guarda o token entre recargas da página
     "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
 }

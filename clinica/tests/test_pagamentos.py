@@ -48,6 +48,43 @@ def test_pagar_duas_vezes_da_409(actors, as_):
     assert api.post(url, {}, format="json").status_code == 409
 
 
+def test_pagar_depois_de_cancelado_reabre_com_total_e_dados_novos(actors, as_):
+    consulta = _consulta_realizada(actors)
+    pagamento = PagamentoFactory(
+        consulta=consulta,
+        valor=Decimal("10.00"),
+        metodo=Pagamento.Metodo.MULTIBANCO,
+        estado=Pagamento.Estado.CANCELADO,
+    )
+    referencia_anterior = pagamento.referencia
+
+    resposta = as_(actors["cliente"]).post(
+        f"/api/v1/consultas/{consulta.pk}/pagar/", {"metodo": "mbway"}, format="json"
+    )
+
+    pagamento.refresh_from_db()
+    assert resposta.status_code == 201, resposta.data
+    assert pagamento.valor == Decimal("35.00")
+    assert pagamento.metodo == Pagamento.Metodo.MBWAY
+    assert pagamento.referencia != referencia_anterior
+    assert pagamento.estado == Pagamento.Estado.PENDENTE
+    assert pagamento.pago_em is None
+    assert pagamento.confirmado_por is None
+
+
+def test_pagar_pagamento_pago_da_409(actors, as_):
+    consulta = _consulta_realizada(actors)
+    PagamentoFactory(
+        consulta=consulta,
+        estado=Pagamento.Estado.PAGO,
+        pago_em=timezone.now(),
+    )
+    resposta = as_(actors["cliente"]).post(
+        f"/api/v1/consultas/{consulta.pk}/pagar/", {}, format="json"
+    )
+    assert resposta.status_code == 409
+
+
 def test_pagar_consulta_nao_realizada_da_409(actors, as_):
     consulta = _consulta_realizada(actors, estado=Consulta.Estado.MARCADA)
     resposta = as_(actors["cliente"]).post(

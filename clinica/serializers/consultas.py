@@ -7,9 +7,10 @@ Três formas da consulta:
 As regras de negócio não estão aqui: estão em services/consultas.py.
 """
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from ..models import Animal, Aviso, Consulta, LinhaConsulta, Servico, Veterinario
+from ..models import Animal, Aviso, Consulta, LinhaConsulta, Pagamento, Servico, Veterinario
 from ..permissions import is_gestor
 
 
@@ -42,6 +43,12 @@ class ConsultaSerializer(serializers.ModelSerializer):
     linhas = LinhaConsultaSerializer(many=True, read_only=True)
     # Calculado na base de dados (annotate + Coalesce no get_queryset do viewset)
     total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    pagamento_estado = serializers.SerializerMethodField()
+
+    @extend_schema_field(serializers.ChoiceField(choices=Pagamento.Estado.choices, allow_null=True))
+    def get_pagamento_estado(self, obj):
+        pagamento = getattr(obj, "pagamento", None)
+        return pagamento.estado if pagamento is not None else None
 
     class Meta:
         model = Consulta
@@ -56,6 +63,7 @@ class ConsultaSerializer(serializers.ModelSerializer):
             "estado",
             "linhas",
             "total",
+            "pagamento_estado",
             "criada_por",
             "criado_em",
             "atualizado_em",
