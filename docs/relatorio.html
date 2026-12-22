@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Fonte do docs/relatorio.pdf. Para o gerar: abrir no Chrome, Imprimir, Guardar como PDF (A4, margens predefinidas do documento). -->
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Clínica veterinária: relatório técnico do M3</title>
+<style>
+@page { size: A4; margin: 17mm 18mm 16mm; }
+body { font: 10pt/1.42 "Liberation Sans", Arial, sans-serif; color: #1c2b28; margin: 0; }
+h1 { font-size: 17pt; margin: 0 0 1mm; color: #143e37; }
+h2 { font-size: 12pt; margin: 5mm 0 1.5mm; color: #143e37; border-bottom: 0.3mm solid #cfdcd6; padding-bottom: 0.8mm; }
+h3 { font-size: 10pt; margin: 3mm 0 0.6mm; color: #185b4d; }
+h2, h3 { break-after: avoid; }
+p { margin: 0 0 2mm; }
+ul { margin: 0 0 2mm; padding-left: 5mm; }
+li { margin-bottom: 0.8mm; }
+.meta { color: #5b6d67; margin-bottom: 3mm; }
+code { font: 8.8pt "Liberation Mono", Consolas, monospace; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 2.5mm; font-size: 9pt; break-inside: avoid; }
+th, td { border-bottom: 0.2mm solid #cfdcd6; padding: 1mm 1.8mm; text-align: left; vertical-align: top; }
+th { background: #eef4f1; }
+.n { text-align: right; white-space: nowrap; }
+figure { margin: 2mm 0 3mm; break-inside: avoid; }
+figcaption { font-size: 8.8pt; color: #5b6d67; }
+svg { width: 100%; height: auto; display: block; }
+pre { font: 7.6pt/1.4 "Liberation Mono", Consolas, monospace; background: #f3f7f5; padding: 1.8mm; margin: 1mm 0 2.5mm; white-space: pre-wrap; }
+a { color: #185b4d; }
+</style>
+</head>
+<body>
+<h1>Clínica veterinária: relatório técnico do M3</h1>
+<p class="meta">Tiago Ribeiro (A22607558) e Nuno Alexandre (A22607462) · Desenvolvimento Web Full-stack Avançado, ISLA Gaia, 2026/27<br>
+<a href="https://github.com/alexandrenuno383-afk/clinica">github.com/alexandrenuno383-afk/clinica</a>, tag <code>m3</code></p>
+
+<h2>1. O problema e os papéis</h2>
+<p>Uma clínica veterinária tem de marcar consultas sem sobrepor horários, guardar o histórico clínico de cada animal e cobrar o que foi feito. O sistema cobre esse percurso numa aplicação web, com uma API REST e uma SPA. A regra central é que cada pessoa só vê e só altera o que lhe diz respeito, e é a API que decide; a interface limita-se a esconder o que não se pode fazer.</p>
+<table>
+<tr><th>Papel</th><th>O que faz</th><th>O que vê</th></tr>
+<tr><td>Cliente</td><td>Regista animais; marca, reagenda ou cancela consultas até 24 horas antes; paga</td><td>Os seus animais, consultas, registos e pagamentos</td></tr>
+<tr><td>Veterinário</td><td>Realiza ou cancela consultas da sua agenda; escreve registos clínicos; gere os seus horários</td><td>O que está ligado às suas consultas</td></tr>
+<tr><td>Gestor</td><td>Gere contas, serviços, horários e pagamentos</td><td>Tudo, mas não escreve registos clínicos</td></tr>
+</table>
+<p>O fluxo principal passa pelos três papéis: o cliente marca, o veterinário realiza e escreve o registo, o cliente paga e o gestor confirma. No M3 fechámos dois pontos em que ficava preso: não se podia reagendar na SPA, e uma consulta com o pagamento cancelado nunca mais podia ser paga.</p>
+
+<h2>2. Arquitetura</h2>
+<figure>
+<svg viewBox="0 0 690 330" role="img" aria-label="Diagrama da arquitetura" font-family="Liberation Sans, Arial, sans-serif" font-size="11">
+<defs><marker id="s" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#46605a"/></marker></defs>
+<rect x="142" y="14" width="542" height="308" rx="8" fill="none" stroke="#8aa39b" stroke-dasharray="5 4"/>
+<text x="152" y="31" fill="#5b6d67">compose.prod.yaml</text>
+<g fill="#eef4f1" stroke="#267663">
+<rect x="4" y="50" width="104" height="56" rx="5"/><rect x="164" y="50" width="112" height="56" rx="5"/>
+<rect x="346" y="50" width="134" height="56" rx="5"/><rect x="558" y="50" width="114" height="56" rx="5"/>
+<rect x="386" y="172" width="94" height="56" rx="5"/><rect x="558" y="172" width="114" height="56" rx="5"/>
+<rect x="558" y="266" width="114" height="44" rx="5"/></g>
+<rect x="4" y="172" width="104" height="56" rx="5" fill="#fff5e8" stroke="#a96c2e"/>
+<g text-anchor="middle" fill="#1c2b28">
+<g font-weight="bold"><text x="56" y="74">Browser</text><text x="220" y="74">Nginx</text><text x="413" y="74">Backend</text><text x="615" y="74">PostgreSQL 16</text><text x="433" y="196">Redis 7</text><text x="615" y="196">Worker</text><text x="615" y="285">SMTP</text><text x="56" y="196">Gemini</text></g>
+<g font-size="9.5"><text x="56" y="90">SPA Vue 3, PWA</text><text x="220" y="90">SPA e estáticos</text><text x="413" y="90">Gunicorn, Django, DRF</text><text x="615" y="90">dados e regras</text><text x="433" y="212">fila e cache</text><text x="615" y="212">Celery e beat</text><text x="615" y="300">Mailpit na demonstração</text><text x="56" y="212">serviço externo</text></g></g>
+<g fill="none" stroke="#46605a" stroke-width="1.3">
+<path d="M108 78H162" marker-end="url(#s)"/><path d="M276 78H344" marker-end="url(#s)"/><path d="M480 78H556" marker-end="url(#s)"/>
+<path d="M433 106V170" marker-end="url(#s)"/><path d="M556 200H482" marker-end="url(#s)"/><path d="M615 172V108" marker-end="url(#s)"/><path d="M615 228V264" marker-end="url(#s)"/>
+<path d="M362 106V200H110" marker-end="url(#s)"/></g>
+<g font-size="9.5" fill="#46605a"><text x="125" y="71" text-anchor="middle">HTTP</text><text x="310" y="64" text-anchor="middle">/api/</text><text x="310" y="94" text-anchor="middle">/admin/</text><text x="518" y="71" text-anchor="middle">SQL</text><text x="440" y="136">tarefa depois do commit,</text><text x="440" y="148">limite de login</text><text x="519" y="193" text-anchor="middle">tarefas</text><text x="621" y="143">estado</text><text x="621" y="250">email</text><text x="236" y="193" text-anchor="middle">perguntas ao assistente</text></g>
+</svg>
+<figcaption>Figura 1. O sistema em modo de produção. As setas vão de quem inicia a ligação para quem a recebe.</figcaption>
+</figure>
+<p>O Nginx é a única porta de entrada da aplicação: entrega a SPA e encaminha <code>/api/</code> e <code>/admin/</code> para o backend, tudo na mesma origem. O PostgreSQL guarda os dados e impõe as regras que não podem falhar, como não haver duas consultas ativas do mesmo veterinário à mesma hora. O Redis serve de fila para o Celery e de contador partilhado do limite de login. As migrações correm no arranque e cada serviço espera que os outros estejam saudáveis, por isso um clone limpo arranca com um comando.</p>
+<p>Os tipos TypeScript da SPA são gerados a partir do esquema OpenAPI, e o CI falha se deixarem de corresponder ao código. O CI também arranca esta stack, marca uma consulta através do Nginx e espera pelo aviso enviado.</p>
+<p>Para além do pedido no M3, há um assistente que responde a perguntas sobre os dados da clínica e a SPA pode ser instalada como PWA. O assistente só lê, através de consultas fixas e dentro do que o papel já permite; o modelo nunca escreve SQL. A PWA abre sem rede, mas não guarda dados clínicos no dispositivo.</p>
+
+<h2>3. As decisões que mais pesaram</h2>
+<h3>Os avisos por email saem por uma fila, depois do commit</h3>
+<p>Marcar, reagendar ou cancelar uma consulta avisa o dono por email. O SMTP é lento e falha, e quem marca não deve esperar por ele nem receber um erro por causa dele. O aviso é gravado na mesma transação da consulta e a tarefa Celery só sai no <code>on_commit</code>. A tarefa bloqueia a linha e só envia se o aviso ainda estiver pendente, por isso recebê-la duas vezes não manda dois emails.</p>
+<p><b>O que custou:</b> mais dois serviços para operar (Redis e worker), e uma tarefa periódica para recuperar avisos perdidos. Resta um caso: se o worker morrer entre o SMTP aceitar a mensagem e o commit, o email repete-se. Preferimos repetir um aviso a perdê-lo.</p>
+<h3>As regras críticas estão na base de dados</h3>
+<p>Dois clientes podem pedir a mesma hora ao mesmo tempo. Verificar primeiro em Python deixa uma janela entre a verificação e a gravação. A marcação depende por isso de uma <code>UniqueConstraint</code> parcial em veterinário e hora, que ignora as canceladas, e o erro da base de dados passa a um 409. As mudanças de estado usam <code>select_for_update</code>.</p>
+<p><b>O que custou:</b> código mais difícil de ler, com savepoints e tradução de erros, e testes que precisam de um PostgreSQL verdadeiro.</p>
+<h3>Um recurso alheio responde 404</h3>
+<p>Cada lista e cada detalhe partem de um queryset já filtrado pelo papel. Quem pede a consulta de outra pessoa recebe 404 e não 403, porque o 403 confirmava que ela existe. O 403 fica para ações que o papel não pode fazer.</p>
+<p><b>O que custou:</b> a regra tem de ser aplicada em cada recurso e testada papel a papel, e cada pedido paga duas queries, uma para o utilizador e outra para o papel.</p>
+<h3>O limite de login passou para o Redis</h3>
+<p>O limite de 10 tentativas por minuto vivia na memória de cada um dos três processos do Gunicorn, o que permitia até 30. Também se contornava inventando um cabeçalho <code>X-Forwarded-For</code>. Agora o contador é partilhado e só conta o endereço acrescentado pelo Nginx.</p>
+<p><b>O que custou:</b> sem Redis não há login. O sistema responde 503, porque escolhemos fechar em vez de abrir sem limite. Quem já tem sessão continua a trabalhar.</p>
+
+<h2>4. Desempenho e observabilidade</h2>
+<p>Cada pedido escreve uma linha de JSON com a duração, o número de queries e o tempo na base de dados. Há dois eventos de negócio principais, <code>consulta_marcada</code> e <code>aviso_enviado</code>. Os logs levam identificadores e estados, nunca nomes nem emails. Um exemplo, sem o campo da data, de uma tentativa de pagar duas vezes:</p>
+<pre>{"level": "INFO", "logger": "clinica.request", "event": "request", "request_id": "c9f1f7d12af6", "method": "POST", "path": "/api/v1/consultas/7/pagar/", "view": "consulta-pagar", "status": 409, "duration_ms": 19.4, "db_queries": 6, "db_ms": 4.5, "user_id": 4}</pre>
+<p>Foi esta medição que mostrou onde estava o problema: nenhuma lista tinha queries a mais, mas algumas demoravam muito na base de dados. Cada um corrigiu um endpoint.</p>
+<table>
+<tr><th>Endpoint</th><th></th><th class="n">Queries</th><th class="n">Tempo na BD</th><th class="n">Mediana</th><th class="n">p95</th></tr>
+<tr><td rowspan="2"><code>GET /consultas/</code> (Tiago)<br>50 008 consultas</td><td>antes</td><td class="n">5</td><td class="n">383,4 ms</td><td class="n">411,4 ms</td><td class="n">587,2 ms</td></tr>
+<tr><td>depois</td><td class="n">5</td><td class="n">62,0 ms</td><td class="n">96,3 ms</td><td class="n">171,2 ms</td></tr>
+<tr><td rowspan="2"><code>GET /pagamentos/</code> (Nuno)<br>52 003 pagamentos</td><td>antes</td><td class="n">4</td><td class="n">36,2 ms</td><td class="n">64,3 ms</td><td class="n">79,5 ms</td></tr>
+<tr><td>depois</td><td class="n">4</td><td class="n">17,0 ms</td><td class="n">53,1 ms</td><td class="n">71,0 ms</td></tr>
+</table>
+<p>Medido como gestor, na primeira página, com 30 pedidos depois do aquecimento, em desenvolvimento. As duas correções foram medidas em portáteis diferentes: compara-se o antes com o depois, não um endpoint com o outro.</p>
+<ul>
+<li><b>Consultas:</b> o total de cada consulta obrigava a juntar e agrupar as linhas de todas, para mostrar 20. Passou a uma subquery que só corre para as da página. A mediana desceu 77%.</li>
+<li><b>Pagamentos:</b> um índice em <code>(criado_em, id)</code> segue a ordem da lista. O tempo na base de dados desceu 53%, mas a mediana só 17%, porque a contagem da paginação e o resto do pedido ficam iguais.</li>
+</ul>
+<p>Em ambos os casos um teste fixa o número de queries, para a correção não se perder. O detalhe e os planos de execução estão em <code>docs/ficha-06.md</code>. A cache com Redis nas leituras foi estudada à parte, no artigo do Trabalho de Investigação (repositório <a href="https://github.com/alexandrenuno383-afk/ti-clinica">ti-clinica</a>), e não faz parte da aplicação.</p>
+
+<h2>5. Limitações e próximos passos</h2>
+<ul>
+<li><b>Não está publicado num servidor.</b> Corre em produção em <code>localhost</code>, sem HTTPS. As opções de segurança estão ligadas por omissão, e o exemplo local desliga-as. O próximo passo seria um servidor com certificado e cópias de segurança da base de dados, que hoje não existem.</li>
+<li><b>Um backend, um worker e um Redis.</b> Com várias réplicas, as migrações e o agendador do Celery passariam a serviços próprios. Se o Redis falhar, os avisos atrasam-se e o login para.</li>
+<li><b>Os pagamentos são só um registo.</b> O gestor confirma à mão; falta ligar a um serviço de pagamentos.</li>
+<li><b>Os logs não têm painel nem alertas.</b> Um aviso que falha cinco vezes fica registado e visível na consulta, mas ninguém é avisado.</li>
+<li><b>Ainda há tempo a ganhar nas listas.</b> Um índice em <code>(inicio, id)</code> nas consultas evitaria percorrê-las todas para mostrar a primeira página. Ficou identificado e não foi feito, para medir uma alteração de cada vez.</li>
+<li><b>O assistente depende de um serviço externo.</b> Se o Gemini não responder, a SPA mostra o erro e o resto continua a funcionar.</li>
+</ul>
+</body>
+</html>
