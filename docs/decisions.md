@@ -230,7 +230,10 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 
 - **Um pagamento cancelado pode ser reaberto na mesma linha `OneToOne`** — a consulta continua bloqueada com `select_for_update`; o total é recalculado e o método e referência são renovados. Pagamentos pendentes ou pagos continuam a devolver 409. Rejeitado: criar um segundo pagamento ou deixar a consulta num beco sem saída.
 - **A SPA lê `pagamento_estado` na resposta da consulta** — esconde «Pagar» quando o pagamento está pendente ou pago, enquanto o backend continua a validar cada pedido. Rejeitado: inferir o estado pelo histórico visual da página.
+- **O schema dá um nome canónico ao enum do pagamento** — `estado` e `pagamento_estado` partilham a mesma enumeração; o override evita tipos duplicados e avisos na validação OpenAPI. Rejeitado: deixar o gerador criar nomes de colisão.
 - **O ecrã Horários mantém testes explícitos para 403 e recuperação com Retry** — o comentário do professor no M2 elogiou os filtros, permissões e mensagens de erro, sem apontar uma falha funcional. Os novos testes protegem esses comportamentos; não registam uma correção inexistente.
+- **`seed_big` evita instantes já ocupados por consultas fora da seed de volume** — a constraint única cobre qualquer estado exceto cancelada; o comando desloca apenas a ocorrência conflituosa um minuto. Rejeitado: apagar ou alterar consultas demonstrativas para conseguir gerar volume.
+- **A comparação de `/pagamentos/` usa a mesma seed de 130 000 consultas e alterna apenas o índice** — mede 30 pedidos depois de três de aquecimento, sem misturar dados ou condições. Rejeitado: comparar números de volumes diferentes.
 
 ## M3 · operação e avisos por email (Tiago)
 

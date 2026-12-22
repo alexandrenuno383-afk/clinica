@@ -27,6 +27,9 @@ python3 scripts/measure.py http://localhost:8000/api/v1/consultas/ --token "$TOK
 
 ## Volume (`seed_big`)
 
+É o volume da tabela de base e da correção do Tiago. A do Nuno foi medida com mais dados
+(na secção dele).
+
 `uv run python manage.py seed_big` demorou **23,4 s** (repetível: a 2.ª vez apaga e
 recria as suas consultas e fica com as mesmas contagens).
 
@@ -67,7 +70,7 @@ dados.
 | Elemento | Endpoint | Antes (queries · ms BD · mediana) | Depois (queries · ms BD · mediana) | O que mudou |
 |---|---|---|---|---|
 | Tiago | `GET /api/v1/consultas/` | 5 · 383,4 ms · 411,4 ms | 5 · 62,0 ms · 96,3 ms | O `total` passou de `annotate(Sum("linhas__…"))` (JOIN + GROUP BY de todas as consultas) para uma subquery correlacionada que só corre para as 20 da página ([`62cf86b`](https://github.com/alexandrenuno383-afk/clinica/commit/62cf86b27b345e472e8cd338c98d57c71a6da4d2); teste [`5cc1efd`](https://github.com/alexandrenuno383-afk/clinica/commit/5cc1efd124dc91d83eaac4d77c9b3c8eac0b0f79)) |
-| Nuno | `GET /api/v1/pagamentos/` | 4 · 65,2 ms · 87,9 ms | 4 · 10,9 ms · 33,9 ms | Índice em `(criado_em, id)` para a ordenação padrão ([`34b3047`](https://github.com/alexandrenuno383-afk/clinica/commit/34b3047)) |
+| Nuno | `GET /api/v1/pagamentos/` | 4 · 36,2 ms · 64,3 ms | 4 · 17,0 ms · 53,1 ms | Índice em `(criado_em, id)` para a ordenação padrão ([`34b3047`](https://github.com/alexandrenuno383-afk/clinica/commit/34b3047)) |
 
 ## Nuno — lista de pagamentos
 
@@ -82,17 +85,23 @@ O `EXPLAIN (ANALYZE, BUFFERS)` antes da alteração mostrou um `Hash Join` que l
 
 Foi acrescentado um índice composto em `(criado_em, id)`, as duas colunas da ordenação
 padrão `-criado_em, -id`. O plano passou a fazer `Index Scan Backward` e a juntar só
-os 20 pagamentos da página.
+os 20 pagamentos da página: no `EXPLAIN ANALYZE`, de **80,4 ms para 0,5 ms**.
 
-Mesmo seed, gestor, primeira página e `measure.py -n 30` (após 3 pedidos de aquecimento):
+Para a tabela de pagamentos passar das 50 000 linhas, a medição foi repetida no M3, no
+portátil do Nuno, com `seed_big --consultas 130000` (49,0 s): **130 005 consultas** e
+**52 003 pagamentos**. Os mesmos dados, só com o índice removido e depois restaurado; gestor,
+primeira página e `measure.py -n 30` (após 3 pedidos de aquecimento):
 
 | `GET /api/v1/pagamentos/` | Queries | ms na BD | Mediana | p95 |
 |---|---:|---:|---:|---:|
-| antes | 4 | 65,2 | 87,9 | 120,6 |
-| **depois** | 4 | **10,9** | **33,9** | **37,5** |
+| sem índice | 4 | 36,2 | 64,3 | 79,5 |
+| **com índice** | 4 | **17,0** | **53,1** | **71,0** |
 
-A mediana desceu **61%** e o número de queries manteve-se em 4. No `EXPLAIN ANALYZE`,
-a página passou de **80,4 ms para 0,5 ms**.
+O tempo na BD desceu **53%** e a mediana **17%**, com as mesmas 4 queries. O índice só acelera a
+query da página; o `COUNT` da paginação continua a percorrer a tabela.
+
+Na primeira medição, com 20 003 pagamentos, a mediana tinha descido de 87,9 para 33,9 ms. As
+duas não se comparam entre si: mudaram os dados e as condições.
 
 ### Teste que conta queries
 
