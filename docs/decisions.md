@@ -237,7 +237,7 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 
 ## M3 · operação e avisos por email (Tiago)
 
-- **A peça assíncrona é o aviso por email ao dono quando a consulta é marcada, reagendada ou cancelada** — o SMTP é lento e falha, e quem marca não tem de esperar por ele. Rejeitado: a cache, porque o Trabalho de Investigação ainda não mostrou de forma conclusiva um ganho que justifique manter a invalidação.
+- **A peça assíncrona é o aviso por email ao dono quando a consulta é marcada, reagendada ou cancelada** — o SMTP é lento e falha, e quem marca não tem de esperar por ele. Rejeitado: a cache, porque na altura o Trabalho de Investigação não tinha um ganho conclusivo que justificasse manter a invalidação. As medições de 22/12/2026, no endpoint de animais, deram uma redução do p95 de 33 % com 99 % de acertos, abaixo dos 50 % previstos, e de 6 % com 80 %.
 - **O `Aviso` grava-se na mesma transação da consulta e a tarefa Celery sai no `on_commit`** — uma marcação desfeita não avisa ninguém, e um aviso não se perde se a fila falhar. Rejeitado: chamar `delay()` dentro da transação (o worker podia ler antes do commit).
 - **A tarefa é idempotente por estado: bloqueia a linha com `select_for_update` e só envia se estiver `pendente`** — a mesma tarefa entregue duas vezes, ou a dois workers, manda um email. Custo aceite: se o worker morrer entre o SMTP aceitar e o commit, o email repete-se. Rejeitado: marcar como enviado antes de enviar, que podia perder o aviso.
 - **Cinco tentativas com espera crescente e uma tarefa periódica (5 min) que volta a pôr na fila os pendentes** — recupera de SMTP ou Redis em baixo sem intervenção. Rejeitado: fazer o pedido HTTP falhar por causa de um email.
