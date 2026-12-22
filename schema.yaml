@@ -1998,16 +1998,6 @@ components:
         * `roedor` - Roedor
         * `reptil` - Réptil
         * `outro` - Outro
-    Estado305Enum:
-      enum:
-      - pendente
-      - pago
-      - cancelado
-      type: string
-      description: |-
-        * `pendente` - Pendente
-        * `pago` - Pago
-        * `cancelado` - Cancelado
     Horario:
       type: object
       properties:
@@ -2196,7 +2186,7 @@ components:
           readOnly: true
         estado:
           allOf:
-          - $ref: '#/components/schemas/Estado305Enum'
+          - $ref: '#/components/schemas/PagamentoEstadoEnum'
           readOnly: true
         referencia:
           type: string

@@ -701,13 +701,6 @@ export interface components {
          * @enum {string}
          */
         EspecieEnum: "cao" | "gato" | "ave" | "roedor" | "reptil" | "outro";
-        /**
-         * @description * `pendente` - Pendente
-         *     * `pago` - Pago
-         *     * `cancelado` - Cancelado
-         * @enum {string}
-         */
-        Estado305Enum: "pendente" | "pago" | "cancelado";
         Horario: {
             id: $Read<number>;
             veterinario: $Read<number>;
@@ -779,7 +772,7 @@ export interface components {
             /** Format: decimal */
             valor: $Read<string>;
             metodo: $Read<components["schemas"]["MetodoEnum"]>;
-            estado: $Read<components["schemas"]["Estado305Enum"]>;
+            estado: $Read<components["schemas"]["PagamentoEstadoEnum"]>;
             referencia: $Read<string>;
             /** Format: date-time */
             criado_em: $Read<string>;
