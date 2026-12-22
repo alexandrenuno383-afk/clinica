@@ -44,18 +44,29 @@ Para validar as imagens de produção (SPA em `http://localhost`, API encaminhad
 
 ```bash
 cp .env.example .env
-docker compose -f compose.prod.yaml up --build -d
-docker compose -f compose.prod.yaml exec backend python manage.py migrate
+docker compose -f compose.prod.yaml up --build -d --wait
 docker compose -f compose.prod.yaml exec backend python manage.py seed
 ```
 
-O backend corre `collectstatic` ao arrancar; o Nginx serve os ficheiros em `/static/` e encaminha `/api/` e `/admin/` para o backend. Para entrar no admin, cria uma conta de staff/superuser:
+O backend aplica as migrações e corre `collectstatic` ao arrancar; o `--wait` espera que os serviços fiquem saudáveis. O Nginx serve os ficheiros em `/static/` e encaminha `/api/` e `/admin/` para o backend. Para entrar no admin, cria uma conta de staff/superuser:
 
 ```bash
 docker compose -f compose.prod.yaml exec backend python manage.py createsuperuser
 ```
 
 O `.env.example` usa HTTP local e desativa as opções HTTPS; configura HTTPS antes de publicar a stack num servidor.
+
+### Avisos por email (M3)
+
+Marcar, reagendar ou cancelar uma consulta envia um email ao dono, por uma tarefa Celery. O estado aparece no detalhe da consulta («a enviar…» → «enviado em …») e os emails da demonstração leem-se no Mailpit, em `http://localhost:8025`. Para testar tudo de uma vez, depois do `seed`: `python3 scripts/smoke_prod.py`.
+
+### Ver os logs
+
+Cada pedido escreve uma linha de JSON com a duração, o número de queries e o tempo na base de dados; os eventos de negócio são `consulta_marcada` (backend) e `aviso_enviado` (worker).
+
+```bash
+docker compose -f compose.prod.yaml logs -f --no-log-prefix backend worker
+```
 
 ### Assistente da clínica (M3)
 
@@ -134,6 +145,8 @@ O `seed` é idempotente. Para criar mais animais de investigação em lote, usa 
 ## Declaração de IA
 
 Usámos Claude Code (Anthropic) para apoiar a geração e revisão de código e testes a partir de especificações definidas pelo grupo. Cada membro reviu o seu trabalho e os PRs do outro.
+
+**Tiago Ribeiro:** no M3 usei o Claude Code para implementar os avisos por email (Celery, Redis, ecrã), o arranque de produção, a correção do limite de login, o reagendamento na SPA e os respetivos testes. Verificação: testes pytest e Vitest, a stack de produção arrancada a partir de um clone limpo, com o Redis desligado a meio, e o ecrã usado num browser.
 
 **Nuno Alexandre:** usei OpenAI Codex como apoio para analisar e implementar partes de animais, veterinários, serviços, pagamentos, horários, seed e frontend; investigar a concorrência na validação de horários; acrescentar o registo público de clientes; preparar a configuração de produção com Docker e Nginx; e rever documentação. Pedi explicações, propostas de implementação e ajuda a localizar erros. Revisei as alterações antes de as integrar e usei as verificações automatizadas e o CI aplicáveis ao código. As decisões funcionais e a responsabilidade pelo código final são minhas.
 

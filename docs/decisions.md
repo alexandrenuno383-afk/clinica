@@ -225,3 +225,28 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Registos clínicos só são enviados ao Gemini quando pedidos e dentro do âmbito do papel** — a SPA informa que dados autorizados podem ser processados pelo serviço externo; o modelo pode resumir, mas não diagnosticar nem prescrever. Rejeitado: incluir toda a informação clínica em cada pergunta.
 - **A chave Gemini fica apenas no ambiente do backend e o endpoint tem limite de uso** — evita expor a credencial no browser e limita chamadas/custos; rejeitado: chamar Gemini diretamente pela SPA.
 - **O modelo por omissão é `gemini-3.5-flash-lite`, configurável por `GEMINI_MODEL`** — é um modelo estável, de baixa latência e com function calling; `gemini-3.8-flash` e `gemini-4-hydrogen` responderam 503 no teste local. A indisponibilidade externa continua a ser apresentada como 503 ao utilizador.
+
+## M3 · operação e avisos por email (Tiago)
+
+- **A peça assíncrona é o aviso por email ao dono quando a consulta é marcada, reagendada ou cancelada** — o SMTP é lento e falha, e quem marca não tem de esperar por ele. Rejeitado: a cache, porque o nosso Trabalho de Investigação não confirmou a hipótese do ganho.
+- **O `Aviso` grava-se na mesma transação da consulta e a tarefa Celery sai no `on_commit`** — uma marcação desfeita não avisa ninguém, e um aviso não se perde se a fila falhar. Rejeitado: chamar `delay()` dentro da transação (o worker podia ler antes do commit).
+- **A tarefa é idempotente por estado: bloqueia a linha com `select_for_update` e só envia se estiver `pendente`** — a mesma tarefa entregue duas vezes, ou a dois workers, manda um email. Custo aceite: se o worker morrer entre o SMTP aceitar e o commit, o email repete-se. Rejeitado: marcar como enviado antes de enviar, que podia perder o aviso.
+- **Cinco tentativas com espera crescente e uma tarefa periódica (5 min) que volta a pôr na fila os pendentes** — recupera de SMTP ou Redis em baixo sem intervenção. Rejeitado: fazer o pedido HTTP falhar por causa de um email.
+- **A SPA pergunta `GET /consultas/{id}/avisos/` a cada 2 s, no máximo 30 s, enquanto houver pendentes** — o envio demora milissegundos e um GET chega. Rejeitado: WebSocket, que pedia ASGI e Channels para um só ecrã.
+- **O Redis é também a cache partilhada em produção** — o limite de login vivia na memória de cada um dos 3 processos do Gunicorn, o que permitia até 30 tentativas por minuto em vez de 10. Custo: sem Redis o login responde 503 (fecha em vez de abrir sem limite).
+- **`NUM_PROXIES=1` em produção** — sem isto o DRF identificava o cliente pelo `X-Forwarded-For` inteiro, e inventar um valor por pedido contornava o limite. Rejeitado: confiar no cabeçalho do cliente. Com mais um proxy à frente do Nginx, muda-se a variável.
+- **As migrações correm no arranque do backend e o worker só arranca com ele saudável** — um clone limpo sobe com um comando. Rejeitado: `migrate` à mão. Com várias réplicas do backend passaria a um serviço próprio.
+- **Sem access log do Gunicorn** — repetia em texto a linha JSON do `RequestLogMiddleware`; o worker usa a mesma configuração de logs. As mensagens de arranque (`migrate`, Gunicorn) continuam em texto.
+- **Mailpit no `compose.prod.yaml`, só em `127.0.0.1:8025`** — a demonstração mostra o email sem o enviar a ninguém. Rejeitado: escrever o email no log, que ficava com dados pessoais.
+- **Sem `REDIS_URL` (dev e testes) as tarefas correm no próprio processo** — os testes não precisam de Redis nem de worker.
+- **O CI arranca o `compose.prod.yaml` e corre `scripts/smoke_prod.py`** — marca uma consulta pelo Nginx e espera pelo aviso enviado. Rejeitado: confiar só nos testes, que não veem os contentores.
+
+### `python manage.py check --deploy` (settings de produção)
+
+Com os valores por omissão do `prod.py` e uma chave longa não há avisos (o CI falha se aparecer algum). Com o `.env.example`, que serve para correr em `http://localhost`, ficam cinco:
+
+- **W004 (HSTS)** — em HTTP local, o HSTS deixaria o browser a recusar `http://localhost`; por omissão são 30 dias.
+- **W008 (redirecionar para HTTPS)** — não há certificado em localhost; por omissão está ligado.
+- **W009 (`SECRET_KEY` fraca)** — a do exemplo é pública de propósito; num servidor gera-se uma aleatória.
+- **W012 (cookie de sessão `Secure`)** — em HTTP o browser não enviaria o cookie e o admin não abria; por omissão está ligado.
+- **W016 (cookie CSRF `Secure`)** — a mesma razão do W012.
