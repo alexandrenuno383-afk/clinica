@@ -53,6 +53,9 @@ def marcar(token):
 
 with urlopen(f"{BASE}/", timeout=10) as spa:
     assert b'id="app"' in spa.read(), "o Nginx não serviu a SPA"
+for caminho, tipo in (("sw.js", "javascript"), ("manifest.webmanifest", "manifest+json")):
+    with urlopen(f"{BASE}/{caminho}", timeout=10) as pwa:  # e não o index.html do fallback
+        assert tipo in pwa.headers["Content-Type"], f"PWA: /{caminho} mal servido"
 login = {"username": "cliente.maria", "password": "demo-pass-2026"}
 token = api("POST", "auth/token/", login)["access"]
 consulta = marcar(token)

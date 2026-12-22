@@ -7,6 +7,9 @@ import App from './App.vue'
 import router from './router'
 import { authHooks } from './api/client'
 import { useAuthStore } from './stores/auth'
+import { iniciarPwa } from './pwa'
+
+iniciarPwa()
 
 async function bootstrap() {
   const app = createApp(App)
