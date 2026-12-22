@@ -6,10 +6,10 @@ API REST para gerir uma clínica veterinária: clientes registam os seus animais
 
 ## Grupo
 
-| Membro | N.º | Recurso | Ecrã M2 |
-| --- | --- | --- | --- |
-| Tiago Ribeiro | A22607558 | RegistoClinico | Registos clínicos |
-| Nuno Alexandre | A22607462 | Horario | Horários |
+| Membro | N.º | Recurso | Ecrã M2 | Correção M3 |
+| --- | --- | --- | --- | --- |
+| Tiago Ribeiro | A22607558 | RegistoClinico | Registos clínicos | `/consultas/` |
+| Nuno Alexandre | A22607462 | Horario | Horários | `/pagamentos/` |
 
 ## Como correr
 
@@ -152,6 +152,6 @@ Usámos Claude Code (Anthropic) para apoiar a geração e revisão de código e 
 
 **Tiago Ribeiro:** no M3 usei o Claude Code para implementar os avisos por email (Celery, Redis, ecrã), o arranque de produção, a correção do limite de login, o reagendamento na SPA e os respetivos testes. Verificação: testes pytest e Vitest, a stack de produção arrancada a partir de um clone limpo, com o Redis desligado a meio, e o ecrã usado num browser.
 
-**Nuno Alexandre:** usei OpenAI Codex como apoio para analisar e implementar partes de animais, veterinários, serviços, pagamentos, horários, seed e frontend; investigar a concorrência na validação de horários; acrescentar o registo público de clientes; preparar a configuração de produção com Docker e Nginx; e rever documentação. Pedi explicações, propostas de implementação e ajuda a localizar erros. Revisei as alterações antes de as integrar e usei as verificações automatizadas e o CI aplicáveis ao código. As decisões funcionais e a responsabilidade pelo código final são minhas.
+**Nuno Alexandre:** usei OpenAI Codex como apoio para analisar e implementar partes de animais, veterinários, serviços, pagamentos, horários, seed e frontend; investigar a concorrência na validação de horários; acrescentar o registo público de clientes; preparar a configuração de produção com Docker e Nginx; e rever documentação. No M3, usei-o para analisar o ciclo de vida dos pagamentos, reabrir pagamentos cancelados com validação transacional, expor o estado do pagamento à SPA e preparar testes de horários para 403 e recuperação com «Tentar de novo». Pedi explicações, propostas de implementação e ajuda a localizar erros. Revisei o código e executei as verificações automatizadas disponíveis; as decisões funcionais e a responsabilidade pelo código final são minhas.
 
 Na valorização M3, usei o Codex para apoiar a integração do Gemini no backend, implementar ferramentas de leitura filtradas por papel e montar o ecrã do assistente. O backend executa consultas ORM fixas com o utilizador autenticado; só envia ao modelo as áreas pedidas e autorizadas, e a chave fica em variável de ambiente do servidor.

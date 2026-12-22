@@ -226,6 +226,12 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **A chave Gemini fica apenas no ambiente do backend e o endpoint tem limite de uso** — evita expor a credencial no browser e limita chamadas/custos; rejeitado: chamar Gemini diretamente pela SPA.
 - **O modelo por omissão é `gemini-3.5-flash-lite`, configurável por `GEMINI_MODEL`** — é um modelo estável, de baixa latência e com function calling; `gemini-3.8-flash` e `gemini-4-hydrogen` responderam 503 no teste local. A indisponibilidade externa continua a ser apresentada como 503 ao utilizador.
 
+### Pagamentos e horários (Nuno)
+
+- **Um pagamento cancelado pode ser reaberto na mesma linha `OneToOne`** — a consulta continua bloqueada com `select_for_update`; o total é recalculado e o método e referência são renovados. Pagamentos pendentes ou pagos continuam a devolver 409. Rejeitado: criar um segundo pagamento ou deixar a consulta num beco sem saída.
+- **A SPA lê `pagamento_estado` na resposta da consulta** — esconde «Pagar» quando o pagamento está pendente ou pago, enquanto o backend continua a validar cada pedido. Rejeitado: inferir o estado pelo histórico visual da página.
+- **O ecrã Horários mantém testes explícitos para 403 e recuperação com Retry** — o comentário do professor no M2 elogiou os filtros, permissões e mensagens de erro, sem apontar uma falha funcional. Os novos testes protegem esses comportamentos; não registam uma correção inexistente.
+
 ## M3 · operação e avisos por email (Tiago)
 
 - **A peça assíncrona é o aviso por email ao dono quando a consulta é marcada, reagendada ou cancelada** — o SMTP é lento e falha, e quem marca não tem de esperar por ele. Rejeitado: a cache, porque o Trabalho de Investigação ainda não mostrou de forma conclusiva um ganho que justifique manter a invalidação.
