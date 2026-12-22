@@ -21,6 +21,7 @@ function abreviatura(label: string) {
     Serviços: 'SV',
     Veterinários: 'VT',
     Consultas: 'CO',
+    'Assistente IA': 'IA',
     'Nova consulta': 'NC',
     Pagamentos: 'PG',
     'Gerir pagamentos': 'GP',

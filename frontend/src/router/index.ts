@@ -23,6 +23,11 @@ const router = createRouter({
       component: () => import('@/views/LoginView.vue'),
     },
     {
+      path: '/assistente',
+      name: 'assistente',
+      component: () => import('@/views/AssistenteView.vue'),
+    },
+    {
       path: '/registo',
       name: 'registo-conta',
       meta: { public: true },

@@ -4,9 +4,11 @@ Cada membro descomenta a linha do seu recurso quando o viewset existir; os
 registos ficam já aqui para os dois branches não mexerem nas mesmas linhas.
 """
 
+from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .views.animais import AnimalViewSet
+from .views.assistente import AssistenteView
 from .views.consultas import ConsultaViewSet, LinhaConsultaViewSet
 from .views.horarios import HorarioViewSet
 from .views.pagamentos import PagamentoViewSet
@@ -30,4 +32,4 @@ router.register("servicos", ServicoViewSet, basename="servico")
 router.register("pagamentos", PagamentoViewSet, basename="pagamento")
 router.register("horarios", HorarioViewSet, basename="horario")
 
-urlpatterns = router.urls
+urlpatterns = [path("assistente/", AssistenteView.as_view(), name="assistente"), *router.urls]

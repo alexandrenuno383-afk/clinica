@@ -67,6 +67,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistente/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Responde em linguagem natural sobre dados da clínica que o papel autenticado pode consultar. As ferramentas de leitura aplicam filtros por papel no backend. */
+        post: operations["v1_assistente_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout/": {
         parameters: {
             query?: never;
@@ -953,6 +970,9 @@ export interface components {
             telefone?: string;
             ativo?: $Read<boolean>;
         };
+        PerguntaAssistente: {
+            pergunta: string;
+        };
         /** @description POST /auth/registo/: cria uma conta de cliente (sem grupos). */
         Registo: {
             /**
@@ -981,6 +1001,9 @@ export interface components {
             criado_em: $Read<string>;
             /** Format: date-time */
             atualizado_em: $Read<string>;
+        };
+        RespostaAssistente: {
+            resposta: string;
         };
         Servico: {
             id: $Read<number>;
@@ -1272,6 +1295,52 @@ export interface operations {
             };
             /** @description O animal não existe ou não é visível para quem chama. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_assistente_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerguntaAssistente"];
+                "application/x-www-form-urlencoded": components["schemas"]["PerguntaAssistente"];
+                "multipart/form-data": components["schemas"]["PerguntaAssistente"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostaAssistente"];
+                };
+            };
+            /** @description Pergunta vazia ou demasiado longa. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Papel não autorizado. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Assistente não configurado ou indisponível. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

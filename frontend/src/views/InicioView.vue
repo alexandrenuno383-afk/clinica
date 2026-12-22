@@ -10,6 +10,7 @@ const descricoes: Record<string, string> = {
   Serviços: 'Explore os cuidados e serviços disponíveis na clínica.',
   Veterinários: 'Conheça a equipa e as respetivas especialidades.',
   Consultas: 'Consulte a agenda e acompanhe cada atendimento.',
+  'Assistente IA': 'Pergunte sobre dados da clínica disponíveis ao seu papel.',
   'Nova consulta': 'Marque um atendimento para o seu animal.',
   Pagamentos: 'Consulte os pagamentos associados às consultas.',
   'Gerir pagamentos': 'Confirme ou atualize pagamentos pendentes.',
