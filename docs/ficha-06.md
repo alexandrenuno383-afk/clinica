@@ -27,21 +27,24 @@ python3 scripts/measure.py http://localhost:8000/api/v1/consultas/ --token "$TOK
 
 ## Volume (`seed_big`)
 
-`uv run python manage.py seed_big` demorou **23,4 s** (repetível: a 2.ª vez apaga e
+`uv run python manage.py seed_big --consultas 130000` demorou **49,0 s** (repetível: a 2.ª vez apaga e
 recria as suas consultas e fica com as mesmas contagens).
 
 | Tabela | Linhas |
 |---|---:|
-| `clinica_consulta` | 50 008 |
-| `clinica_linhaconsulta` | 100 015 |
-| `clinica_pagamento` | 20 004 |
-| `clinica_registoclinico` | 15 006 |
+| `clinica_consulta` | 130 005 |
+| `clinica_linhaconsulta` | 260 010 |
+| `clinica_pagamento` | 52 003 |
+| `clinica_registoclinico` | 39 003 |
 | animais · veterinários · serviços (do seed do M2) | 7 · 2 · 8 |
 
 Estados: 9 em cada 10 consultas realizadas, 1 em 10 marcada. Datas (`inicio` e
 `criado_em`) espalhadas pelos últimos ~2 anos.
 
 ## Tabela de base
+
+Os valores abaixo preservam a medição de referência; a comparação atual do Nuno, com o
+volume de 130 000 consultas indicado acima, está na secção seguinte.
 
 Papel `gestor` (vê tudo), 1.ª página, 30 pedidos depois do aquecimento.
 As 4 queries das listas simples são: utilizador do token, grupo (papel), `COUNT` da
@@ -67,32 +70,29 @@ dados.
 | Elemento | Endpoint | Antes (queries · ms BD · mediana) | Depois (queries · ms BD · mediana) | O que mudou |
 |---|---|---|---|---|
 | Tiago | `GET /api/v1/consultas/` | 5 · 383,4 ms · 411,4 ms | 5 · 62,0 ms · 96,3 ms | O `total` passou de `annotate(Sum("linhas__…"))` (JOIN + GROUP BY de todas as consultas) para uma subquery correlacionada que só corre para as 20 da página ([`62cf86b`](https://github.com/alexandrenuno383-afk/clinica/commit/62cf86b27b345e472e8cd338c98d57c71a6da4d2); teste [`5cc1efd`](https://github.com/alexandrenuno383-afk/clinica/commit/5cc1efd124dc91d83eaac4d77c9b3c8eac0b0f79)) |
-| Nuno | `GET /api/v1/pagamentos/` | 4 · 65,2 ms · 87,9 ms | 4 · 10,9 ms · 33,9 ms | Índice em `(criado_em, id)` para a ordenação padrão ([`34b3047`](https://github.com/alexandrenuno383-afk/clinica/commit/34b3047)) |
+| Nuno | `GET /api/v1/pagamentos/` | 4 · 36,2 ms · 64,3 ms | 4 · 17,0 ms · 53,1 ms | Índice em `(criado_em, id)` para a ordenação padrão ([`34b3047`](https://github.com/alexandrenuno383-afk/clinica/commit/34b3047)) |
 
 ## Nuno — lista de pagamentos
 
 ### Escolha
 
-`/pagamentos/` tinha 4 queries, mas cerca de 69 ms na BD com 20 003 pagamentos.
-O `EXPLAIN (ANALYZE, BUFFERS)` antes da alteração mostrou um `Hash Join` que lia os
-20 003 pagamentos e as 50 005 consultas, seguido de um `Sort` top-N para devolver
-20 registos (80,4 ms de execução).
+O teste foi feito com **130 005 consultas** e **52 003 pagamentos** (incluindo os dados
+demonstrativos), como pede o volume mínimo da Ficha 06. A tabela de pagamentos tem
+52 003 linhas.
 
 ### Alteração e medição
 
-Foi acrescentado um índice composto em `(criado_em, id)`, as duas colunas da ordenação
-padrão `-criado_em, -id`. O plano passou a fazer `Index Scan Backward` e a juntar só
-os 20 pagamentos da página.
+O índice composto `(criado_em, id)` cobre as colunas da ordenação padrão `-criado_em, -id`.
+Comparei o mesmo endpoint e a mesma primeira página com o índice removido e restaurado.
 
-Mesmo seed, gestor, primeira página e `measure.py -n 30` (após 3 pedidos de aquecimento):
+Gestor, primeira página e `measure.py -n 30` (após 3 pedidos de aquecimento):
 
 | `GET /api/v1/pagamentos/` | Queries | ms na BD | Mediana | p95 |
 |---|---:|---:|---:|---:|
-| antes | 4 | 65,2 | 87,9 | 120,6 |
-| **depois** | 4 | **10,9** | **33,9** | **37,5** |
+| sem índice | 4 | 36,2 | 64,3 | 79,5 |
+| **com índice** | 4 | **17,0** | **53,1** | **71,0** |
 
-A mediana desceu **61%** e o número de queries manteve-se em 4. No `EXPLAIN ANALYZE`,
-a página passou de **80,4 ms para 0,5 ms**.
+Os tempos são os reportados pelo `scripts/measure.py` e pelo cabeçalho `Server-Timing`.
 
 ### Teste que conta queries
 
