@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     Animal,
+    Aviso,
     Consulta,
     LinhaConsulta,
     Pagamento,
@@ -62,3 +63,10 @@ class RegistoClinicoAdmin(admin.ModelAdmin):
     list_display = ["id", "consulta", "autor", "peso_kg", "criado_em"]
     search_fields = ["diagnostico", "consulta__animal__nome"]
     list_select_related = ["consulta", "autor"]
+
+
+@admin.register(Aviso)
+class AvisoAdmin(admin.ModelAdmin):
+    list_display = ["id", "consulta", "tipo", "estado", "tentativas", "criado_em", "enviado_em"]
+    list_filter = ["estado", "tipo"]
+    raw_id_fields = ["consulta"]

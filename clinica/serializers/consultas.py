@@ -9,7 +9,7 @@ As regras de negócio não estão aqui: estão em services/consultas.py.
 
 from rest_framework import serializers
 
-from ..models import Animal, Consulta, LinhaConsulta, Servico, Veterinario
+from ..models import Animal, Aviso, Consulta, LinhaConsulta, Servico, Veterinario
 from ..permissions import is_gestor
 
 
@@ -60,6 +60,15 @@ class ConsultaSerializer(serializers.ModelSerializer):
             "criado_em",
             "atualizado_em",
         ]
+        read_only_fields = fields
+
+
+class AvisoSerializer(serializers.ModelSerializer):
+    """O estado do email ao dono; nunca o endereço nem o texto."""
+
+    class Meta:
+        model = Aviso
+        fields = ["id", "tipo", "inicio", "estado", "criado_em", "enviado_em"]
         read_only_fields = fields
 
 
