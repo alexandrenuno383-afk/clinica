@@ -48,6 +48,19 @@ jobs:
           ALLOWED_HOSTS: clinica.example
       - run: uv run pytest
 
+  # M3: o que o README manda fazer num clone limpo, de ponta a ponta
+  producao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose -f compose.prod.yaml up --build -d --wait --wait-timeout 180
+      - run: docker compose -f compose.prod.yaml exec -T backend python manage.py seed
+      - name: Marcar uma consulta e confirmar que o aviso chega
+        run: python3 scripts/smoke_prod.py
+      - if: failure()
+        run: docker compose -f compose.prod.yaml logs --tail 100
+
   # SPA (M2): mesmas verificações que antes de cada commit, mais o build de produção
   frontend:
     runs-on: ubuntu-latest
