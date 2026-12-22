@@ -98,24 +98,38 @@ class Command(BaseCommand):
                 cur.execute(sql.format(consultas=CONSULTAS_SQL), [f"{MARCA}%"])
 
     def _criar(self, total, animais, vets, servicos):
-        # Começa ~2 anos para trás e avança 30 min por consulta de cada veterinário: o par
-        # (veterinário, início) nunca se repete, por isso a UniqueConstraint parcial não falha
+        # Começa ~2 anos para trás e avança 30 min por consulta de cada veterinário. Evita
+        # também os instantes já usados por consultas fora do seed_big (a constraint da BD
+        # cobre todos os estados exceto cancelada).
         origem = timezone.now().replace(minute=0, second=0, microsecond=0) - timedelta(days=730)
         nv, ns = len(vets), len(servicos)
+        ocupados = set(
+            Consulta.objects.exclude(estado=Consulta.Estado.CANCELADA).values_list(
+                "veterinario_id", "inicio"
+            )
+        )
         criadas = 0
         for base in range(0, total, LOTE):
             indices = range(base, min(base + LOTE, total))
-            lote = [
-                Consulta(
-                    animal_id=animais[i % len(animais)],
-                    veterinario=vets[i % nv],
-                    inicio=origem + timedelta(minutes=30 * (i // nv)),
-                    motivo=f"{MARCA} #{i}",
-                    estado=Consulta.Estado.MARCADA if i % 10 == 0 else Consulta.Estado.REALIZADA,
-                    criada_por_id=None,
+            lote = []
+            for i in indices:
+                veterinario = vets[i % nv]
+                inicio = origem + timedelta(minutes=30 * (i // nv))
+                while (veterinario.pk, inicio) in ocupados:
+                    inicio += timedelta(minutes=1)
+                ocupados.add((veterinario.pk, inicio))
+                lote.append(
+                    Consulta(
+                        animal_id=animais[i % len(animais)],
+                        veterinario=veterinario,
+                        inicio=inicio,
+                        motivo=f"{MARCA} #{i}",
+                        estado=(
+                            Consulta.Estado.MARCADA if i % 10 == 0 else Consulta.Estado.REALIZADA
+                        ),
+                        criada_por_id=None,
+                    )
                 )
-                for i in indices
-            ]
             # No PostgreSQL o bulk_create devolve os ids: as linhas-filhas precisam deles
             Consulta.objects.bulk_create(lote, batch_size=LOTE)
             self._filhas(lote, indices, servicos, ns)
