@@ -45,7 +45,11 @@ export async function montarEcra(
     ],
   })
   await router.push(url)
-  const wrapper = mount(componente, { props, global: { plugins: [pinia, router] } })
+  const wrapper = mount(componente, {
+    props,
+    // Os avisos fazem os seus próprios pedidos: têm testes à parte (AvisosConsulta.spec.ts)
+    global: { plugins: [pinia, router], stubs: { AvisosConsulta: true } },
+  })
   await flushPromises()
   return { wrapper, router }
 }
