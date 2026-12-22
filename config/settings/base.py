@@ -161,8 +161,8 @@ CELERY_TASK_ALWAYS_EAGER = not REDIS_URL
 CELERY_TASK_IGNORE_RESULT = True  # o resultado que interessa está na tabela Aviso
 CELERY_TASK_ACKS_LATE = True  # um worker que morre a meio não perde a tarefa
 CELERY_TIMEZONE = TIME_ZONE
-# Com o Redis em baixo, o pedido HTTP não fica à espera: o aviso continua pendente na
-# base de dados e a tarefa periódica volta a pô-lo na fila
+# Com o Redis em baixo, o pedido HTTP desiste ao fim de poucos segundos e responde na mesma:
+# o aviso continua pendente na base de dados e a tarefa periódica volta a pô-lo na fila
 CELERY_TASK_PUBLISH_RETRY = False
 CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 2, "socket_timeout": 5}
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True

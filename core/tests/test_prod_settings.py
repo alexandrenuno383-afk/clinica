@@ -3,6 +3,7 @@
 import importlib
 
 import pytest
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 LOGIN = "/api/v1/auth/token/"
 
@@ -25,3 +26,13 @@ def test_xff_falsificado_nao_contorna_o_limite_de_login(prod, client, settings, 
         for n in range(11)
     ]
     assert codigos == [401] * 10 + [429]
+
+
+def test_sem_redis_o_login_da_503_e_nao_500(client, db, monkeypatch):
+    def sem_redis(*args, **kwargs):
+        raise RedisConnectionError("recusada")
+
+    monkeypatch.setattr("rest_framework.throttling.SimpleRateThrottle.cache.get", sem_redis)
+    resposta = client.post(LOGIN, {"username": "x", "password": "y"})
+    assert resposta.status_code == 503
+    assert resposta["Content-Type"] == "application/problem+json"
