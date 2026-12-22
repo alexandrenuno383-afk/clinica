@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { api, authHooks, unwrap } from '@/api/client'
+import { api, ApiError, authHooks, unwrap } from '@/api/client'
 import type { Me } from '@/types'
 
 /** Chave do refresh token no localStorage (o access nunca sai da memória). */
@@ -12,6 +12,9 @@ export const useAuthStore = defineStore('auth', () => {
   // refresh: em localStorage, para sobreviver a F5 e a separadores novos.
   const refresh = ref<string | null>(localStorage.getItem(REFRESH_KEY))
   const user = ref<Me | null>(null)
+
+  /** Há sessão guardada, mas a API não respondeu ao arrancar (ver EstadoPwa.vue). */
+  const porRetomar = ref(false)
 
   const isLoggedIn = computed(() => access.value !== null)
   // O papel vem do /me/ (a API calcula-o a partir dos grupos). A interface só
@@ -36,6 +39,7 @@ export const useAuthStore = defineStore('auth', () => {
     const tokens = await unwrap(api.POST('/api/v1/auth/token/', { body: { username, password } }))
     access.value = tokens.access
     setRefresh(tokens.refresh)
+    porRetomar.value = false
     await loadUser()
   }
 
@@ -55,6 +59,10 @@ export const useAuthStore = defineStore('auth', () => {
     clear()
   }
 
+  /**
+   * true: renovou; false: a API recusou o refresh (a sessão acabou). Sem rede ou com a API
+   * em baixo LANÇA o erro: não se sabe se a sessão acabou, por isso o refresh fica guardado.
+   */
   async function renew(): Promise<boolean> {
     if (!refresh.value) return false
     try {
@@ -65,8 +73,9 @@ export const useAuthStore = defineStore('auth', () => {
       // Rotação: o servidor devolve um refresh novo e põe o antigo na blacklist.
       if (tokens.refresh) setRefresh(tokens.refresh)
       return true
-    } catch {
-      return false
+    } catch (e) {
+      if (e instanceof ApiError && [400, 401, 403].includes(e.status)) return false
+      throw e
     }
   }
 
@@ -82,12 +91,17 @@ export const useAuthStore = defineStore('auth', () => {
 
   /** No arranque (F5): se houver refresh guardado, renova e carrega o utilizador. */
   async function restore() {
+    porRetomar.value = false
     if (!refresh.value) return
     try {
       if (await refreshAccess()) await loadUser()
       else clear()
     } catch {
-      clear()
+      // Sem rede (a PWA abre na mesma) ou API em baixo: não há sessão neste arranque, mas o
+      // refresh continua guardado para quando a ligação voltar
+      access.value = null
+      user.value = null
+      porRetomar.value = true
     }
   }
 
@@ -99,6 +113,7 @@ export const useAuthStore = defineStore('auth', () => {
     refresh,
     user,
     papel,
+    porRetomar,
     isLoggedIn,
     isGestor,
     isVeterinario,

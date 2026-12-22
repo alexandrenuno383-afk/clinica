@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { menuPara } from '@/menu'
+import EstadoPwa from '@/components/EstadoPwa.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -118,6 +119,7 @@ async function logout() {
       </header>
 
       <main id="conteudo" class="page-content">
+        <EstadoPwa />
         <RouterView />
       </main>
 

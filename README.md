@@ -60,6 +60,10 @@ O `.env.example` usa HTTP local e desativa as opções HTTPS; configura HTTPS an
 
 Marcar, reagendar ou cancelar uma consulta envia um email ao dono, por uma tarefa Celery. O estado aparece no detalhe da consulta («a enviar…» → «enviado em …») e os emails da demonstração leem-se no Mailpit, em `http://localhost:8025`. Para testar tudo de uma vez, depois do `seed`: `python3 scripts/smoke_prod.py`.
 
+### Aplicação instalável, PWA (M3)
+
+Na stack de produção (`http://localhost`), o Chrome e o Edge oferecem **Instalar a aplicação**. Para ver o modo offline: abrir a aplicação uma vez, F12 → Network → **Offline** → F5. A aplicação abre e avisa que não há ligação; quando a ligação volta, retoma a sessão e o ecrã pedido. Os dados da clínica nunca ficam guardados no dispositivo. Fora de `localhost`, o browser só permite uma PWA com HTTPS. Em `npm run dev` o service worker está desligado.
+
 ### Ver os logs
 
 Cada pedido escreve uma linha de JSON com a duração, o número de queries e o tempo na base de dados; os eventos de negócio são `consulta_marcada` (backend) e `aviso_enviado` (worker).

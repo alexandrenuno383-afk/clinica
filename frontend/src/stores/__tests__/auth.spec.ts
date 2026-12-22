@@ -77,6 +77,35 @@ describe('auth store', () => {
     expect(auth.isLoggedIn).toBe(true)
   })
 
+  it('abrir sem rede (ou com a API em baixo) não perde a sessão guardada', async () => {
+    localStorage.setItem(REFRESH_KEY, 'R0')
+    stubFetch({
+      'POST /api/v1/auth/token/refresh/': [
+        () => Promise.reject(new TypeError('Failed to fetch')),
+        () => json(503, {}),
+        () => json(200, { access: 'A1', refresh: 'R1' }),
+      ],
+      'GET /api/v1/me/': () => json(200, maria),
+    })
+    const auth = useAuthStore()
+    for (let i = 0; i < 2; i++) {
+      await auth.restore()
+      expect(auth.isLoggedIn).toBe(false)
+      expect(localStorage.getItem(REFRESH_KEY)).toBe('R0')
+    }
+
+    await auth.restore() // a ligação voltou
+    expect(auth.isLoggedIn).toBe(true)
+  })
+
+  it('um refresh recusado pela API (401) limpa a sessão', async () => {
+    localStorage.setItem(REFRESH_KEY, 'R0')
+    stubFetch({ 'POST /api/v1/auth/token/refresh/': () => json(401, {}) })
+    const auth = useAuthStore()
+    await auth.restore()
+    expect(localStorage.getItem(REFRESH_KEY)).toBeNull()
+  })
+
   it('logout põe o refresh na blacklist e limpa a sessão', async () => {
     const { calls } = stubFetch({
       ...loginRoutes(),

@@ -241,6 +241,14 @@ Cobre as "fichas clínicas" da frase do domínio aprovada pelo professor.
 - **Sem `REDIS_URL` (dev e testes) as tarefas correm no próprio processo** — os testes não precisam de Redis nem de worker.
 - **O CI arranca o `compose.prod.yaml` e corre `scripts/smoke_prod.py`** — marca uma consulta pelo Nginx e espera pelo aviso enviado. Rejeitado: confiar só nos testes, que não veem os contentores.
 
+### Valorização — PWA
+
+- **O service worker guarda só os ficheiros do build, nunca `/api/`** — as respostas têm dados clínicos, que num computador partilhado ficariam no disco depois de a pessoa sair. Rejeitado: guardar as últimas consultas para ver offline.
+- **Navegação pela rede primeiro, ficheiros de `/assets/` pela cache** — o HTML é sempre o atual; os assets mudam de nome quando mudam de conteúdo, por isso a cópia nunca fica desatualizada.
+- **`pwa/sw.js` escrito à mão, com a lista e o hash preenchidos no build** — são cerca de 50 linhas, sem dependências novas, e explicam-se na defesa. Rejeitado: `vite-plugin-pwa`, que gera o service worker por nós.
+- **Sem `skipWaiting`** — uma versão nova só entra quando se fecham os separadores da antiga, para não misturar ficheiros de duas versões.
+- **Falhar a rede ao arrancar já não apaga o refresh token** — só o apaga uma recusa da API (400, 401 ou 403). Antes, abrir a aplicação sem rede obrigava a novo login.
+
 ### `python manage.py check --deploy` (settings de produção)
 
 Com os valores por omissão do `prod.py` e uma chave longa não há avisos (o CI falha se aparecer algum). Com o `.env.example`, que serve para correr em `http://localhost`, ficam cinco:
