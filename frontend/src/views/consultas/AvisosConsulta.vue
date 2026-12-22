@@ -50,7 +50,7 @@ onUnmounted(() => clearTimeout(relogio))
       @retry="reload"
     >
       <ul v-if="data" aria-live="polite">
-        <li v-for="aviso in data" :key="aviso.id" class="aviso">
+        <li v-for="aviso in data" :key="aviso.id" class="envio">
           {{ TIPOS[aviso.tipo] }} ({{ dataHora(aviso.inicio) }}):
           <strong v-if="aviso.estado === 'enviado' && aviso.enviado_em">
             enviado em {{ dataHora(aviso.enviado_em) }}
@@ -62,3 +62,14 @@ onUnmounted(() => clearTimeout(relogio))
     </StateView>
   </section>
 </template>
+
+<style scoped>
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+.envio {
+  padding: 0.5rem 0;
+}
+</style>

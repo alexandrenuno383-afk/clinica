@@ -227,16 +227,18 @@ async function pagar() {
           </p>
         </template>
       </section>
-      <form v-if="podeReagendar" class="reagendar" @submit.prevent="reagendar">
-        <label for="novo-inicio">Nova data e hora</label>
-        <input
-          id="novo-inicio"
-          v-model="novoInicio"
-          name="inicio"
-          type="datetime-local"
-          step="1800"
-          required
-        />
+      <form v-if="podeReagendar" class="reagendar filtros" @submit.prevent="reagendar">
+        <label>
+          Nova data e hora
+          <input
+            id="novo-inicio"
+            v-model="novoInicio"
+            name="inicio"
+            type="datetime-local"
+            step="1800"
+            required
+          />
+        </label>
         <button type="submit" class="button-secondary" :disabled="aEnviar || !novoInicio">
           Reagendar
         </button>
@@ -261,8 +263,7 @@ dd {
   margin: 0;
 }
 
-.acoes,
-.reagendar {
+.acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
