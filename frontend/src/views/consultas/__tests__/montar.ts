@@ -65,6 +65,7 @@ export function consulta(extra: Partial<Consulta> = {}): Consulta {
     inicio: '2030-01-10T10:00:00Z',
     motivo: 'Vacina',
     estado: 'marcada',
+    pagamento_estado: null,
     linhas: [
       {
         id: 1,

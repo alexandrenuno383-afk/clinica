@@ -236,7 +236,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Cria o pagamento pendente com o total calculado a partir das linhas da consulta. */
+        /** @description Cria o pagamento pendente com o total calculado a partir das linhas da consulta; um pagamento cancelado é reaberto com nova referência. */
         post: operations["v1_consultas_pagar_create"];
         delete?: never;
         options?: never;
@@ -648,6 +648,7 @@ export interface components {
             linhas: $Read<components["schemas"]["LinhaConsulta"][]>;
             /** Format: decimal */
             total: $Read<string>;
+            pagamento_estado: $Read<(components["schemas"]["PagamentoEstadoEnum"] | components["schemas"]["NullEnum"]) | null>;
             criada_por: $Read<number | null>;
             /** Format: date-time */
             criado_em: $Read<string>;
@@ -700,6 +701,13 @@ export interface components {
          * @enum {string}
          */
         EspecieEnum: "cao" | "gato" | "ave" | "roedor" | "reptil" | "outro";
+        /**
+         * @description * `pendente` - Pendente
+         *     * `pago` - Pago
+         *     * `cancelado` - Cancelado
+         * @enum {string}
+         */
+        Estado305Enum: "pendente" | "pago" | "cancelado";
         Horario: {
             id: $Read<number>;
             veterinario: $Read<number>;
@@ -762,6 +770,8 @@ export interface components {
             password_atual: $Write<string>;
             password_nova: $Write<string>;
         };
+        /** @enum {unknown} */
+        NullEnum: null;
         Pagamento: {
             id: $Read<number>;
             consulta: $Read<number>;
@@ -769,7 +779,7 @@ export interface components {
             /** Format: decimal */
             valor: $Read<string>;
             metodo: $Read<components["schemas"]["MetodoEnum"]>;
-            estado: $Read<components["schemas"]["PagamentoEstadoEnum"]>;
+            estado: $Read<components["schemas"]["Estado305Enum"]>;
             referencia: $Read<string>;
             /** Format: date-time */
             criado_em: $Read<string>;

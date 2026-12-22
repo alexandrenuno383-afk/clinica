@@ -19,13 +19,32 @@ def pagar_consulta(consulta: Consulta, *, metodo: str) -> Pagamento:
     consulta = Consulta.objects.select_for_update().get(pk=consulta.pk)
     if consulta.estado != Consulta.Estado.REALIZADA:
         raise Conflito("Só é possível pagar uma consulta realizada.")
-    if Pagamento.objects.select_for_update().filter(consulta=consulta).exists():
+    pagamento = Pagamento.objects.select_for_update().filter(consulta=consulta).first()
+    if pagamento is not None and pagamento.estado != Pagamento.Estado.CANCELADO:
         raise Conflito("Esta consulta já tem um pagamento.")
     total = consulta.linhas.aggregate(
         total=Sum(F("quantidade") * F("preco_unitario"), output_field=DINHEIRO)
     )["total"]
     if total is None or total <= 0:
         raise Conflito("A consulta não tem um total positivo para pagar.")
+    if pagamento is not None:
+        pagamento.valor = total
+        pagamento.metodo = metodo
+        pagamento.referencia = f"CL-{uuid4().hex[:32]}"
+        pagamento.estado = Pagamento.Estado.PENDENTE
+        pagamento.pago_em = None
+        pagamento.confirmado_por = None
+        pagamento.save(
+            update_fields=[
+                "valor",
+                "metodo",
+                "referencia",
+                "estado",
+                "pago_em",
+                "confirmado_por",
+            ]
+        )
+        return pagamento
     try:
         return Pagamento.objects.create(
             consulta=consulta,
