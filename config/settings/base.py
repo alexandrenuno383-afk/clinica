@@ -143,6 +143,39 @@ SIMPLE_JWT = {
     "UPDATE_LAST_LOGIN": True,
 }
 
+# ---------------------------------------------------------------------------------------
+# M3 — Redis: broker do Celery e cache partilhada pelos processos do Gunicorn
+#   Sem REDIS_URL (dev e testes) a cache fica em memória e as tarefas correm no próprio
+#   processo (eager): desenvolver e testar não exige Redis nem worker.
+# ---------------------------------------------------------------------------------------
+REDIS_URL = env("REDIS_URL", default="")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": f"{REDIS_URL}/1",
+        }
+    }
+CELERY_BROKER_URL = f"{REDIS_URL}/0" if REDIS_URL else "memory://"
+CELERY_TASK_ALWAYS_EAGER = not REDIS_URL
+CELERY_TASK_IGNORE_RESULT = True  # o resultado que interessa está na tabela Aviso
+CELERY_TASK_ACKS_LATE = True  # um worker que morre a meio não perde a tarefa
+CELERY_TIMEZONE = TIME_ZONE
+# Com o Redis em baixo, o pedido HTTP desiste ao fim de poucos segundos e responde na mesma:
+# o aviso continua pendente na base de dados e a tarefa periódica volta a pô-lo na fila
+CELERY_TASK_PUBLISH_RETRY = False
+CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 2, "socket_timeout": 5}
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_BEAT_SCHEDULE = {
+    "reenfileirar-avisos-pendentes": {
+        "task": "clinica.tasks.reenfileirar_avisos_pendentes",
+        "schedule": timedelta(minutes=5),
+    },
+}
+
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Clínica <clinica@clinica.example>")
+EMAIL_TIMEOUT = 10
+
 # CORS: só as origens da lista (a SPA do Vite em dev); nunca CORS_ALLOW_ALL_ORIGINS
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:5173"])
 CORS_URLS_REGEX = r"^/api/.*$"

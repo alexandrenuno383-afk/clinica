@@ -533,6 +533,34 @@ paths:
           description: A consulta não existe ou não é visível para quem chama.
         '409':
           description: Estado não permite a operação, ou horário ocupado.
+  /api/v1/consultas/{id}/avisos/:
+    get:
+      operationId: v1_consultas_avisos_list
+      description: Os emails ao dono sobre esta consulta e o estado do envio (sem
+        paginação).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this consulta.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Aviso'
+          description: ''
+        '404':
+          description: A consulta não existe ou não é visível para quem chama.
   /api/v1/consultas/{id}/cancelar/:
     post:
       operationId: v1_consultas_cancelar_create
@@ -1771,6 +1799,51 @@ components:
       required:
       - especie
       - nome
+    Aviso:
+      type: object
+      description: O estado do email ao dono; nunca o endereço nem o texto.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        tipo:
+          allOf:
+          - $ref: '#/components/schemas/TipoEnum'
+          readOnly: true
+        inicio:
+          type: string
+          format: date-time
+          readOnly: true
+        estado:
+          allOf:
+          - $ref: '#/components/schemas/AvisoEstadoEnum'
+          readOnly: true
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+        enviado_em:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - criado_em
+      - enviado_em
+      - estado
+      - id
+      - inicio
+      - tipo
+    AvisoEstadoEnum:
+      enum:
+      - pendente
+      - enviado
+      - falhou
+      type: string
+      description: |-
+        * `pendente` - Pendente
+        * `enviado` - Enviado
+        * `falhou` - Falhou
     Consulta:
       type: object
       properties:
@@ -2661,6 +2734,16 @@ components:
       - id
       - nome
       - preco
+    TipoEnum:
+      enum:
+      - marcada
+      - reagendada
+      - cancelada
+      type: string
+      description: |-
+        * `marcada` - Consulta marcada
+        * `reagendada` - Consulta reagendada
+        * `cancelada` - Consulta cancelada
     TokenBlacklist:
       type: object
       properties:

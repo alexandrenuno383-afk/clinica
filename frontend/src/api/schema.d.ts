@@ -193,6 +193,23 @@ export interface paths {
         patch: operations["v1_consultas_partial_update"];
         trace?: never;
     };
+    "/api/v1/consultas/{id}/avisos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Os emails ao dono sobre esta consulta e o estado do envio (sem paginação). */
+        get: operations["v1_consultas_avisos_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consultas/{id}/cancelar/": {
         parameters: {
             query?: never;
@@ -598,6 +615,25 @@ export interface components {
             /** Format: date */
             data_nascimento?: string | null;
         };
+        /** @description O estado do email ao dono; nunca o endereço nem o texto. */
+        Aviso: {
+            id: $Read<number>;
+            tipo: $Read<components["schemas"]["TipoEnum"]>;
+            /** Format: date-time */
+            inicio: $Read<string>;
+            estado: $Read<components["schemas"]["AvisoEstadoEnum"]>;
+            /** Format: date-time */
+            criado_em: $Read<string>;
+            /** Format: date-time */
+            enviado_em: $Read<string | null>;
+        };
+        /**
+         * @description * `pendente` - Pendente
+         *     * `enviado` - Enviado
+         *     * `falhou` - Falhou
+         * @enum {string}
+         */
+        AvisoEstadoEnum: "pendente" | "enviado" | "falhou";
         Consulta: {
             id: $Read<number>;
             animal: $Read<number>;
@@ -1014,6 +1050,13 @@ export interface components {
             duracao_min?: number;
             ativo?: boolean;
         };
+        /**
+         * @description * `marcada` - Consulta marcada
+         *     * `reagendada` - Consulta reagendada
+         *     * `cancelada` - Consulta cancelada
+         * @enum {string}
+         */
+        TipoEnum: "marcada" | "reagendada" | "cancelada";
         TokenBlacklist: {
             refresh: $Write<string>;
         };
@@ -1601,6 +1644,35 @@ export interface operations {
             };
             /** @description Estado não permite a operação, ou horário ocupado. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_consultas_avisos_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this consulta. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Aviso"][];
+                };
+            };
+            /** @description A consulta não existe ou não é visível para quem chama. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

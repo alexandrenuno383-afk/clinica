@@ -14,8 +14,9 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from core.exceptions import Conflito
 
-from ..models import Consulta, LinhaConsulta, Servico
+from ..models import Aviso, Consulta, LinhaConsulta, Servico
 from ..permissions import CLIENTE, GESTOR, papel
+from .avisos import criar_aviso
 from .horarios import veterinario_tem_horario
 
 ABERTURA = time(9, 0)
@@ -132,6 +133,7 @@ def criar_consulta(*, user, animal, veterinario, inicio, linhas, motivo=""):
         "linhas": len(linhas),
     }
     transaction.on_commit(lambda: eventos.info("consulta_marcada", extra=dados))
+    criar_aviso(consulta, Aviso.Tipo.MARCADA)
     return consulta
 
 
@@ -158,13 +160,14 @@ def alterar_consulta(consulta, *, user, inicio=None, motivo=None, veterinario=No
         validar_inicio(inicio)
         consulta.inicio = inicio
     # Mudar a hora ou o veterinário tem de respeitar o horário semanal, como ao marcar
-    if (consulta.inicio, consulta.veterinario_id) != antes and not veterinario_tem_horario(
-        consulta.veterinario, consulta.inicio
-    ):
+    reagendada = (consulta.inicio, consulta.veterinario_id) != antes
+    if reagendada and not veterinario_tem_horario(consulta.veterinario, consulta.inicio):
         raise ValidationError({"inicio": "O veterinário não está disponível nesse horário."})
     if motivo is not None:
         consulta.motivo = motivo
     _gravar(consulta)
+    if reagendada:
+        criar_aviso(consulta, Aviso.Tipo.REAGENDADA)
     return consulta
 
 
@@ -189,4 +192,5 @@ def cancelar_consulta(consulta, *, user):
         raise ValidationError({"inicio": "Só se cancela com pelo menos 24 h de antecedência."})
     consulta.estado = Consulta.Estado.CANCELADA
     consulta.save(update_fields=["estado", "atualizado_em"])
+    criar_aviso(consulta, Aviso.Tipo.CANCELADA)
     return consulta

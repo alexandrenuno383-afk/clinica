@@ -18,6 +18,7 @@ from rest_framework.response import Response
 from ..models import Consulta, LinhaConsulta
 from ..permissions import CLIENTE, GESTOR, VETERINARIO, papel, queryset_por_papel
 from ..serializers.consultas import (
+    AvisoSerializer,
     ConsultaAlterarSerializer,
     ConsultaCriarSerializer,
     ConsultaSerializer,
@@ -169,6 +170,15 @@ class ConsultaViewSet(viewsets.ModelViewSet):
         dados.is_valid(raise_exception=True)
         pagamento = pagar_consulta(consulta, metodo=dados.validated_data["metodo"])
         return Response(PagamentoSerializer(pagamento).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        responses={200: AvisoSerializer(many=True), 404: R404},
+        description="Os emails ao dono sobre esta consulta e o estado do envio (sem paginação).",
+    )
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
+    def avisos(self, request, pk=None):
+        """Quem vê a consulta vê os seus avisos; a SPA pergunta até deixar de haver pendentes."""
+        return Response(AvisoSerializer(self.get_object().avisos.all(), many=True).data)
 
 
 class LinhaConsultaViewSet(viewsets.ReadOnlyModelViewSet):

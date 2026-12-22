@@ -99,6 +99,49 @@ describe('ConsultaDetalheView', () => {
     const { wrapper } = await montarEcra(ConsultaDetalheView, '/consultas/7', 'cliente', { id: 7 })
 
     expect(wrapper.find('button.cancelar').attributes('disabled')).toBeDefined()
-    expect(wrapper.text()).toContain('Só pode cancelar até 24 h antes')
+    expect(wrapper.text()).toContain('Só pode cancelar ou reagendar até 24 h antes')
+    expect(wrapper.find('form.reagendar').exists()).toBe(false)
+  })
+
+  it('reagendar envia a nova hora em UTC e mostra a consulta atualizada', async () => {
+    const { calls } = stubFetch({
+      'GET /api/v1/consultas/7/': () => json(200, consulta()),
+      'PATCH /api/v1/consultas/7/': () =>
+        json(200, consulta({ inicio: '2030-02-05T15:30:00Z', atualizado_em: 'depois' })),
+    })
+    const { wrapper } = await montarEcra(ConsultaDetalheView, '/consultas/7', 'cliente', { id: 7 })
+    await wrapper.find('#novo-inicio').setValue('2030-02-05T15:30')
+
+    await wrapper.find('form.reagendar').trigger('submit')
+    await flushPromises()
+
+    expect(await calls[1]!.json()).toEqual({ inicio: new Date('2030-02-05T15:30').toISOString() })
+    expect(wrapper.find('[role="status"]').text()).toBe('Consulta reagendada.')
+  })
+
+  it('reagendar para um horário ocupado mostra o 409 e mantém a data escrita', async () => {
+    stubFetch({
+      'GET /api/v1/consultas/7/': () => json(200, consulta()),
+      'PATCH /api/v1/consultas/7/': () =>
+        problem(409, 'O veterinário já tem uma consulta marcada nesse horário.'),
+    })
+    const { wrapper } = await montarEcra(ConsultaDetalheView, '/consultas/7', 'gestor', { id: 7 })
+    await wrapper.find('#novo-inicio').setValue('2030-02-05T15:30')
+
+    await wrapper.find('form.reagendar').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[role="alert"]').text()).toContain('já tem uma consulta marcada')
+    expect((wrapper.find('#novo-inicio').element as HTMLInputElement).value).toBe(
+      '2030-02-05T15:30',
+    )
+  })
+
+  it('o veterinário não vê «Reagendar» (a API dá-lhe 403)', async () => {
+    stubFetch({ 'GET /api/v1/consultas/7/': () => json(200, consulta()) })
+    const { wrapper } = await montarEcra(ConsultaDetalheView, '/consultas/7', 'veterinario', {
+      id: 7,
+    })
+    expect(wrapper.find('form.reagendar').exists()).toBe(false)
   })
 })

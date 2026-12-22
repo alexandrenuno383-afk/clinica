@@ -187,4 +187,68 @@ describe('RegistoFormView', () => {
     expect((await calls[1]!.json()).tratamento).toBe('Repouso')
     expect(router.currentRoute.value.fullPath).toBe('/registos/3')
   })
+
+  it('um 403 ao corrigir mostra a recusa e não perde o que foi escrito (M3)', async () => {
+    stubFetch({
+      'GET /api/v1/registos-clinicos/3/': () => json(200, registo()),
+      'PATCH /api/v1/registos-clinicos/3/': () =>
+        problem(403, 'Não tem permissão para executar essa ação.'),
+    })
+    const { wrapper, router } = await montarEcra(
+      RegistoFormView,
+      '/registos/3/editar',
+      'veterinario',
+      { id: 3 },
+    )
+    await wrapper.find('[name="tratamento"]').setValue('Repouso')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('.geral').text()).toBe('Não tem permissão para isto.')
+    expect((wrapper.find('[name="tratamento"]').element as HTMLTextAreaElement).value).toBe(
+      'Repouso',
+    )
+    expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeUndefined()
+    expect(router.currentRoute.value.fullPath).toBe('/registos/3/editar')
+  })
+})
+
+describe('estado de erro com Retry (M3)', () => {
+  it('lista: a API falha, «Tentar de novo» repete o mesmo pedido e mostra os registos', async () => {
+    const { calls } = stubFetch({
+      'GET /api/v1/registos-clinicos/': [() => problem(503, 'x'), () => page([registo()])],
+    })
+    const { wrapper } = await montarEcra(RegistosView, '/registos?consulta=7', 'veterinario')
+    expect(wrapper.find('.state-error').text()).toContain('Erro no servidor (503)')
+    expect(wrapper.find('table').exists()).toBe(false)
+
+    await wrapper.find('.state-error button').trigger('click')
+    await flushPromises()
+
+    expect(calls.map((c) => c.url)).toEqual([calls[0]!.url, calls[0]!.url])
+    expect(wrapper.find('.state-error').exists()).toBe(false)
+    expect(wrapper.findAll('tr.registo')).toHaveLength(1)
+  })
+
+  it('formulário: sem rede não mostra campos; depois do Retry traz o que está gravado', async () => {
+    stubFetch({
+      'GET /api/v1/registos-clinicos/3/': [
+        () => Promise.reject(new TypeError('Failed to fetch')),
+        () => json(200, registo()),
+      ],
+    })
+    const { wrapper } = await montarEcra(RegistoFormView, '/registos/3/editar', 'veterinario', {
+      id: 3,
+    })
+    expect(wrapper.find('.state-error').text()).toContain('Não foi possível contactar o servidor.')
+    expect(wrapper.find('form').exists()).toBe(false)
+
+    await wrapper.find('.state-error button').trigger('click')
+    await flushPromises()
+
+    expect((wrapper.find('[name="diagnostico"]').element as HTMLTextAreaElement).value).toBe(
+      'Otite externa',
+    )
+  })
 })

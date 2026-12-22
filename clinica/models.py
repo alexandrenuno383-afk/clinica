@@ -294,3 +294,49 @@ class Horario(models.Model):
             f"{self.veterinario} · {self.get_dia_semana_display()} · "
             f"{self.hora_inicio}–{self.hora_fim}"
         )
+
+
+class Aviso(models.Model):
+    """Email ao dono do animal sobre uma consulta (marcada, reagendada ou cancelada).
+
+    Grava-se na mesma transação da mudança: ou ficam as duas, ou nenhuma. Quem envia é a
+    tarefa Celery (`clinica/tasks.py`), depois do commit. Não guarda o endereço nem o texto
+    do email: o destinatário lê-se do dono no momento do envio.
+    """
+
+    class Tipo(models.TextChoices):
+        MARCADA = "marcada", "Consulta marcada"
+        REAGENDADA = "reagendada", "Consulta reagendada"
+        CANCELADA = "cancelada", "Consulta cancelada"
+
+    class Estado(models.TextChoices):
+        PENDENTE = "pendente", "Pendente"
+        ENVIADO = "enviado", "Enviado"
+        FALHOU = "falhou", "Falhou"
+
+    consulta = models.ForeignKey(Consulta, on_delete=models.CASCADE, related_name="avisos")
+    tipo = models.CharField(max_length=10, choices=Tipo)
+    # A data que o email anuncia: a consulta pode voltar a mudar antes do envio
+    inicio = models.DateTimeField()
+    estado = models.CharField(max_length=10, choices=Estado, default=Estado.PENDENTE)
+    tentativas = models.PositiveSmallIntegerField(default=0)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    enviado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(estado="enviado") | Q(enviado_em__isnull=False),
+                name="ck_aviso_enviado_tem_data",
+            ),
+        ]
+        indexes = [
+            # A tarefa periódica só procura pendentes; os enviados não ocupam o índice
+            models.Index(
+                fields=["criado_em"], condition=Q(estado="pendente"), name="ix_aviso_pendente"
+            ),
+        ]
+
+    def __str__(self):
+        return f"Aviso #{self.pk} · consulta #{self.consulta_id} · {self.get_estado_display()}"

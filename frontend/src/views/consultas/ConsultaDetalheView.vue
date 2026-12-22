@@ -5,9 +5,10 @@ import { api, ApiError, unwrap } from '@/api/client'
 import { mensagemDeErro } from '@/api/erros'
 import StateView from '@/components/StateView.vue'
 import { useFetch } from '@/composables/useFetch'
-import { ESTADOS_CONSULTA, dataHora, euros } from '@/formato'
+import { ESTADOS_CONSULTA, dataHora, euros, localParaIso } from '@/formato'
 import { useAuthStore } from '@/stores/auth'
 import type { Consulta, MetodoPagamento } from '@/types'
+import AvisosConsulta from './AvisosConsulta.vue'
 
 const props = defineProps<{ id: number }>()
 const auth = useAuthStore()
@@ -42,6 +43,12 @@ const podeRealizar = computed(() => marcada.value && (auth.isVeterinario || auth
 const clienteForaDePrazo = computed(
   () => auth.isCliente && !!data.value && new Date(data.value.inicio).getTime() - Date.now() < DIA,
 )
+
+// - reagendar: o gestor, ou o dono com as mesmas 24 h (o veterinário recebe 403).
+const podeReagendar = computed(
+  () => marcada.value && (auth.isGestor || (auth.isCliente && !clienteForaDePrazo.value)),
+)
+const novoInicio = ref('')
 
 const aEnviar = ref(false)
 const erroAcao = ref<string | null>(null)
@@ -80,6 +87,28 @@ async function executar(acao: 'realizar' | 'cancelar', feito: string) {
 function cancelar() {
   if (window.confirm('Cancelar esta consulta? Não se pode desfazer.')) {
     executar('cancelar', 'Consulta cancelada.')
+  }
+}
+
+async function reagendar() {
+  if (!novoInicio.value) return
+  aEnviar.value = true
+  erroAcao.value = null
+  sucesso.value = null
+  try {
+    data.value = await unwrap(
+      api.PATCH('/api/v1/consultas/{id}/', {
+        params: { path: { id: props.id } },
+        body: { inicio: localParaIso(novoInicio.value) },
+      }),
+    )
+    sucesso.value = 'Consulta reagendada.'
+    novoInicio.value = ''
+  } catch (e) {
+    // 400 (fora do horário, menos de 24 h) ou 409 (horário ocupado): a data fica no campo
+    erroAcao.value = mensagemAcao(e)
+  } finally {
+    aEnviar.value = false
   }
 }
 
@@ -169,7 +198,7 @@ async function pagar() {
             Cancelar consulta
           </button>
           <span v-if="clienteForaDePrazo" class="hint">
-            Só pode cancelar até 24 h antes; contacte a clínica.
+            Só pode cancelar ou reagendar até 24 h antes; contacte a clínica.
           </span>
         </template>
         <template v-if="data.estado === 'realizada'">
@@ -198,8 +227,27 @@ async function pagar() {
           </p>
         </template>
       </section>
+      <form v-if="podeReagendar" class="reagendar filtros" @submit.prevent="reagendar">
+        <label>
+          Nova data e hora
+          <input
+            id="novo-inicio"
+            v-model="novoInicio"
+            name="inicio"
+            type="datetime-local"
+            step="1800"
+            required
+          />
+        </label>
+        <button type="submit" class="button-secondary" :disabled="aEnviar || !novoInicio">
+          Reagendar
+        </button>
+      </form>
       <p v-if="sucesso" class="ok" role="status">{{ sucesso }}</p>
       <p v-if="erroAcao" class="error" role="alert">{{ erroAcao }}</p>
+
+      <!-- A key muda com cada alteração da consulta: volta a carregar os avisos -->
+      <AvisosConsulta :id="data.id" :key="data.atualizado_em" />
     </template>
   </StateView>
 </template>

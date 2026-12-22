@@ -20,6 +20,7 @@ export type Consulta = Readable<Schemas['Consulta']>
 export type LinhaConsulta = Readable<Schemas['LinhaConsulta']>
 export type ConsultaCriar = Writable<Schemas['ConsultaCriar']>
 export type ConsultaEstado = Schemas['ConsultaEstadoEnum']
+export type Aviso = Readable<Schemas['Aviso']>
 export type RegistoClinico = Readable<Schemas['RegistoClinico']>
 export type RegistoClinicoEscrita = Writable<Schemas['RegistoClinico']>
 export type Horario = Readable<Schemas['Horario']>
