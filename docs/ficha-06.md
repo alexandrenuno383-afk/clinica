@@ -385,7 +385,8 @@ tarde para qualquer agregador (Loki, CloudWatch).
 - `core/middleware.py` — `RequestLogMiddleware`, no fim do `MIDDLEWARE`: uma linha por
   pedido (`request_id`, `method`, `path`, `view`, `status`, `duration_ms`, `db_queries`,
   `db_ms`, `user_id`) e os cabeçalhos `X-Request-ID` e `Server-Timing`. Conta as queries
-  com `connection.execute_wrapper`, que funciona com `DEBUG=False`. Ignora `/api/health/`.
+  com `connection.execute_wrapper`, que funciona com `DEBUG=False`. Na altura ignorava
+  `/api/health/`; desde o M3 também o mede, com o campo `healthcheck`.
 - `core/logs.py` — `JsonFormatter` (uma linha de JSON; os campos de `extra={…}` passam a
   chaves) e `TextFormatter` (texto para dev, com os campos em `chave=valor` no fim).
 - `config/settings/base.py` — `LOGGING` com um handler para a consola; `LOG_JSON=true` é o
