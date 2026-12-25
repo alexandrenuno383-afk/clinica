@@ -142,6 +142,21 @@ def test_cliente_nao_pode_criar_horario(actors, as_):
     assert resposta.status_code == 403
 
 
+def test_veterinario_perde_permissao_se_o_papel_for_revogado(actors, as_):
+    user = actors["veterinario"]
+    api = as_(user)
+    assert api.get(HORARIOS).status_code == 200
+
+    user.groups.remove(user.groups.get(name="veterinarios"))
+    resposta = api.post(
+        HORARIOS,
+        {"dia_semana": 1, "hora_inicio": "09:00", "hora_fim": "12:00"},
+        format="json",
+    )
+
+    assert resposta.status_code == 403
+
+
 def test_sem_horarios_ativos_aplica_so_regra_geral(actors):
     inicio = datetime(2026, 11, 2, 10, 0, tzinfo=LISBOA)
     assert veterinario_tem_horario(actors["veterinario"].veterinario, inicio)
