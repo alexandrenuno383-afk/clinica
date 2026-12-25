@@ -22,6 +22,7 @@ th { background: #eef4f1; }
 .n { text-align: right; white-space: nowrap; }
 figure { margin: 2mm 0 3mm; break-inside: avoid; }
 figcaption { font-size: 8.8pt; color: #5b6d67; }
+.keep-together { break-inside: avoid; }
 svg { width: 100%; height: auto; display: block; }
 pre { font: 7.6pt/1.4 "Liberation Mono", Consolas, monospace; background: #f3f7f5; padding: 1.8mm; margin: 1mm 0 2.5mm; white-space: pre-wrap; }
 a { color: #185b4d; }
@@ -66,7 +67,7 @@ a { color: #185b4d; }
 <figcaption>Figura 1. O sistema em modo de produção. As setas vão de quem inicia a ligação para quem a recebe.</figcaption>
 </figure>
 <p>O Nginx é a única porta de entrada da aplicação: entrega a SPA e encaminha <code>/api/</code> e <code>/admin/</code> para o backend, tudo na mesma origem. O PostgreSQL guarda os dados e impõe as regras que não podem falhar, como não haver duas consultas ativas do mesmo veterinário à mesma hora. O Redis serve de fila para o Celery e de contador partilhado do limite de login. As migrações correm no arranque e cada serviço espera que os outros estejam saudáveis, por isso um clone limpo arranca com um comando.</p>
-<p>Os tipos TypeScript da SPA são gerados a partir do esquema OpenAPI, e o CI falha se deixarem de corresponder ao código. O CI também arranca esta stack, marca uma consulta através do Nginx e espera pelo aviso enviado.</p>
+<p class="keep-together">Os tipos TypeScript da SPA são gerados a partir do esquema OpenAPI, e o CI falha se deixarem de corresponder ao código. O CI também arranca esta stack, marca uma consulta através do Nginx e espera pelo aviso enviado.</p>
 <p>Para além do pedido no M3, há um assistente que responde a perguntas sobre os dados da clínica e a SPA pode ser instalada como PWA. O assistente só lê, através de consultas fixas e dentro do que o papel já permite; o modelo nunca escreve SQL. A PWA abre sem rede, mas não guarda dados clínicos no dispositivo.</p>
 
 <h2>3. As decisões que mais pesaram</h2>
@@ -84,8 +85,7 @@ a { color: #185b4d; }
 <p><b>O que custou:</b> sem Redis não há login. O sistema responde 503, porque escolhemos fechar em vez de abrir sem limite. Quem já tem sessão continua a trabalhar.</p>
 
 <h2>4. Desempenho e observabilidade</h2>
-<p>Cada pedido, exceto o health check do Compose, escreve uma linha de JSON com a duração, o número de queries e o tempo na base de dados. Há dois eventos de negócio principais, <code>consulta_marcada</code> e <code>aviso_enviado</code>. Os logs levam identificadores e estados, nunca nomes nem emails. Um exemplo, sem o campo da data, de uma tentativa de pagar duas vezes:</p>
-<pre>{"level": "INFO", "logger": "clinica.request", "event": "request", "request_id": "c9f1f7d12af6", "method": "POST", "path": "/api/v1/consultas/7/pagar/", "view": "consulta-pagar", "status": 409, "duration_ms": 19.4, "db_queries": 6, "db_ms": 4.5, "user_id": 4}</pre>
+<p>Todos os pedidos, incluindo o health check do Compose, são medidos e registados em JSON com duração, número de queries e tempo na base de dados; o campo <code>healthcheck</code> permite separar essas verificações sem as excluir. Os eventos de negócio estruturados incluem <code>consulta_marcada</code> e <code>aviso_enviado</code>. Os logs levam identificadores e estados, nunca nomes, emails, tokens, passwords ou dados clínicos. Registar os health checks acrescenta linhas periódicas, custo aceite para não perder métricas.</p>
 <p>Foi esta medição que mostrou onde estava o problema: nenhuma lista tinha queries a mais, mas algumas demoravam muito na base de dados. Cada um corrigiu um endpoint.</p>
 <table>
 <tr><th>Endpoint</th><th></th><th class="n">Queries</th><th class="n">Tempo na BD</th><th class="n">Mediana</th><th class="n">p95</th></tr>
@@ -99,7 +99,7 @@ a { color: #185b4d; }
 <li><b>Consultas:</b> o total de cada consulta obrigava a juntar e agrupar as linhas de todas, para mostrar 20. Passou a uma subquery que só corre para as da página. A mediana desceu 77%.</li>
 <li><b>Pagamentos:</b> um índice em <code>(criado_em, id)</code> segue a ordem da lista. O tempo na base de dados desceu 53%, mas a mediana só 17%, porque a contagem da paginação e o resto do pedido ficam iguais.</li>
 </ul>
-<p>Em ambos os casos um teste fixa o número de queries, para a correção não se perder. O detalhe e os planos de execução estão em <code>docs/ficha-06.md</code>. A cache com Redis nas leituras foi estudada à parte, no artigo do Trabalho de Investigação (repositório <a href="https://github.com/alexandrenuno383-afk/ti-clinica">ti-clinica</a>), e não faz parte da aplicação.</p>
+<p>Em ambos os casos um teste fixa o número de queries, para a correção não se perder. O detalhe e os planos de execução estão em <code>docs/ficha-06.md</code>. A cache com Redis nas leituras foi estudada à parte, no artigo do Trabalho de Investigação (<a href="https://github.com/alexandrenuno383-afk/ti-clinica/blob/main/artigo/artigo.pdf">ti-clinica/artigo/artigo.pdf</a>), e não faz parte da aplicação.</p>
 
 <h2>5. Limitações e próximos passos</h2>
 <ul>

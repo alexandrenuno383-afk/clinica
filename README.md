@@ -6,7 +6,7 @@ API REST para gerir uma clínica veterinária: clientes registam os seus animais
 
 ## Grupo
 
-| Membro | N.º | Recurso | Ecrã M2 | Correção M3 |
+| Membro | N.º | Recurso | Ecrã M2 | Melhoria de performance M3 / Ficha 06 |
 | --- | --- | --- | --- | --- |
 | Tiago Ribeiro | A22607558 | RegistoClinico | Registos clínicos | `/consultas/` |
 | Nuno Alexandre | A22607462 | Horario | Horários | `/pagamentos/` |
@@ -151,4 +151,4 @@ O `seed` é idempotente. Para criar mais animais de investigação em lote, usa 
 | Membro | Ferramentas | Onde | Como foi verificado |
 | --- | --- | --- | --- |
 | Tiago Ribeiro | Claude Code (Anthropic) | Código e testes a partir das especificações do grupo. No M3: avisos por email (Celery, Redis, ecrã), arranque de produção, limite de login, reagendamento na SPA, PWA e respetivos testes; rascunho do relatório técnico | Testes pytest e Vitest; stack de produção arrancada de um clone limpo, com o Redis desligado a meio; ecrã usado num browser; PWA aberta sem rede |
-| Nuno Alexandre | Codex e ChatGPT (OpenAI) | Partes de animais, veterinários, serviços, pagamentos, horários, seed e frontend; concorrência na validação de horários; registo público de clientes; Docker e Nginx; documentação. No M3: reabertura de pagamentos cancelados, estado do pagamento na SPA, testes de horários, `seed_big`, medição da lista de pagamentos, assistente Gemini com ferramentas de leitura filtradas por papel; revisão do projeto com o ChatGPT | Revisão do código e verificações automatizadas; fluxo local com os três papéis e os emails no Mailpit; as decisões funcionais e a responsabilidade pelo código final são suas |
+| Nuno Alexandre | Codex e ChatGPT (OpenAI); GitHub Copilot (Copilot SDK em VS Code) | Partes de animais, veterinários, serviços, pagamentos, horários, seed e frontend; concorrência na validação de horários; registo público de clientes; Docker e Nginx; documentação. No M3: reabertura de pagamentos cancelados, estado do pagamento na SPA, testes de horários, `seed_big`, medição da lista de pagamentos, assistente Gemini com ferramentas de leitura filtradas por papel; revisão técnica final e correções M3 com GitHub Copilot | Nesta revisão: Vitest (90), type-check, lint e build; pytest focado (6, SQLite); schema, migrações e check de produção; PDF renderizado e inspecionado. A suite PostgreSQL e a stack de produção não foram executadas neste ambiente |
