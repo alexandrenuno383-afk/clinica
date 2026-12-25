@@ -28,14 +28,19 @@ const veterinaria = {
 }
 
 describe('HorariosView', () => {
-  it('mostra o 403 devolvido pela API ao carregar os horários', async () => {
+  it('um 403 ao criar mostra a recusa e não perde o que foi escrito', async () => {
     stubFetch({
-      'GET /api/v1/horarios/': () => problem(403, 'Não tem autorização para consultar horários.'),
+      'POST /api/v1/horarios/': () => problem(403, 'Não tem permissão para executar essa ação.'),
     })
-    const { wrapper } = await montarEcra(HorariosView, '/horarios', 'cliente')
-    expect(wrapper.find('[role="alert"]').text()).toContain(
-      'Não tem permissão para isto.',
-    )
+    // O router já não deixa um cliente abrir o formulário: a API recusa se o papel mudou entretanto
+    const { wrapper, router } = await montarEcra(HorarioFormView, '/horarios/novo', 'veterinario')
+    await wrapper.find('[name="hora_fim"]').setValue('12:00')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('.geral').text()).toBe('Não tem permissão para isto.')
+    expect((wrapper.find('[name="hora_fim"]').element as HTMLInputElement).value).toBe('12:00')
+    expect(router.currentRoute.value.fullPath).toBe('/horarios/novo')
   })
 
   it('«Tentar de novo» recupera de um erro e volta a mostrar a lista', async () => {
@@ -92,11 +97,17 @@ describe('HorariosView', () => {
     expect(new Set(rotulos).size).toBe(rotulos.length)
   })
 
-  it('mostra erros de campo e um conflito geral do servidor', async () => {
+  it('mostra ao lado do campo os erros 400, incluindo a sobreposição', async () => {
     stubFetch({
       'POST /api/v1/horarios/': [
-        () => problem(400, 'Dados inválidos.', { hora_fim: ['Tem de ser posterior à hora de início.'] }),
-        () => problem(409, 'Este horário sobrepõe-se a outro horário ativo.'),
+        () =>
+          problem(400, 'Dados inválidos.', {
+            hora_fim: ['Tem de ser posterior à hora de início.'],
+          }),
+        () =>
+          problem(400, 'Dados inválidos.', {
+            hora_inicio: ['Este horário sobrepõe-se a outro horário ativo.'],
+          }),
       ],
     })
     const { wrapper } = await montarEcra(HorarioFormView, '/horarios/novo', 'veterinario')
@@ -110,7 +121,9 @@ describe('HorariosView', () => {
     await wrapper.find('[name="hora_fim"]').setValue('12:00')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
-    expect(wrapper.find('.geral').text()).toContain('Este horário sobrepõe-se')
+    expect(wrapper.find('[name="hora_inicio"]').element.closest('.field')?.textContent).toContain(
+      'Este horário sobrepõe-se',
+    )
   })
 
   it('o gestor envia o veterinário escolhido ao criar o horário', async () => {
