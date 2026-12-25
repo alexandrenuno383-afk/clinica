@@ -84,7 +84,7 @@ a { color: #185b4d; }
 <p><b>O que custou:</b> sem Redis não há login. O sistema responde 503, porque escolhemos fechar em vez de abrir sem limite. Quem já tem sessão continua a trabalhar.</p>
 
 <h2>4. Desempenho e observabilidade</h2>
-<p>Cada pedido escreve uma linha de JSON com a duração, o número de queries e o tempo na base de dados. Há dois eventos de negócio principais, <code>consulta_marcada</code> e <code>aviso_enviado</code>. Os logs levam identificadores e estados, nunca nomes nem emails. Um exemplo, sem o campo da data, de uma tentativa de pagar duas vezes:</p>
+<p>Cada pedido, exceto o health check do Compose, escreve uma linha de JSON com a duração, o número de queries e o tempo na base de dados. Há dois eventos de negócio principais, <code>consulta_marcada</code> e <code>aviso_enviado</code>. Os logs levam identificadores e estados, nunca nomes nem emails. Um exemplo, sem o campo da data, de uma tentativa de pagar duas vezes:</p>
 <pre>{"level": "INFO", "logger": "clinica.request", "event": "request", "request_id": "c9f1f7d12af6", "method": "POST", "path": "/api/v1/consultas/7/pagar/", "view": "consulta-pagar", "status": 409, "duration_ms": 19.4, "db_queries": 6, "db_ms": 4.5, "user_id": 4}</pre>
 <p>Foi esta medição que mostrou onde estava o problema: nenhuma lista tinha queries a mais, mas algumas demoravam muito na base de dados. Cada um corrigiu um endpoint.</p>
 <table>
