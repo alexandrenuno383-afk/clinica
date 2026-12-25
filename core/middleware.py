@@ -19,9 +19,6 @@ from django.db import connection
 
 logger = logging.getLogger("clinica.request")
 
-# ruído: o health check (chamado de poucos em poucos segundos) não interessa medir
-SKIP = ("/api/health/",)
-
 
 class QueryCounter:
     """Embrulha cada query desta ligação · wraps every query on this connection."""
@@ -44,11 +41,10 @@ class RequestLogMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.path.startswith(SKIP):
-            return self.get_response(request)
         # o id vem do proxy se ele o mandar; senão nasce aqui · from the proxy, or born here
         request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
         request.request_id = request_id
+        healthcheck = request.path == "/api/health/"
         counter = QueryCounter()
         start = perf_counter()
         with connection.execute_wrapper(counter):
@@ -69,6 +65,7 @@ class RequestLogMiddleware:
                 "duration_ms": round(duration_ms, 1),
                 "db_queries": counter.count,
                 "db_ms": round(db_ms, 1),
+                "healthcheck": healthcheck,
                 # o id, nunca o email nem o nome: os logs não são sítio para dados pessoais
                 # the id, never the email or the name: logs are no place for personal data
                 "user_id": user.pk if user is not None and user.is_authenticated else None,
