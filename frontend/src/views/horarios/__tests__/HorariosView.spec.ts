@@ -28,11 +28,12 @@ const veterinaria = {
 }
 
 describe('HorariosView', () => {
-  it('um 403 ao criar mostra a recusa e não perde o que foi escrito', async () => {
+  it('mostra o 403 se o papel for revogado depois de abrir o formulário', async () => {
     stubFetch({
       'POST /api/v1/horarios/': () => problem(403, 'Não tem permissão para executar essa ação.'),
     })
-    // O router já não deixa um cliente abrir o formulário: a API recusa se o papel mudou entretanto
+    // O backend recalcula o papel por pedido; test_veterinario_perde_permissao_se_o_papel_for_revogado
+    // cobre a revogação real do grupo entre abrir o formulário e submeter.
     const { wrapper, router } = await montarEcra(HorarioFormView, '/horarios/novo', 'veterinario')
     await wrapper.find('[name="hora_fim"]').setValue('12:00')
     await wrapper.find('form').trigger('submit')
@@ -61,6 +62,7 @@ describe('HorariosView', () => {
       2,
     )
     expect(wrapper.find('tr.horario').text()).toContain('Dra. Ana')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
   })
 
   it('filtra usando os parâmetros do URL e só deixa leitura ao cliente', async () => {

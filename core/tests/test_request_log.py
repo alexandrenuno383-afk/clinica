@@ -2,8 +2,10 @@
 
 import json
 import logging
+from unittest.mock import patch
 
 import pytest
+from django.db import OperationalError
 
 from core.logs import JsonFormatter, TextFormatter
 
@@ -23,10 +25,26 @@ def test_cada_pedido_fica_no_log_com_duracao_e_queries(actors, as_, caplog):
     assert f'desc="{record.db_queries} queries"' in r["Server-Timing"]
 
 
-def test_health_check_nao_fica_no_log(client, caplog):
+def test_health_check_fica_medido_no_log(client, caplog):
     with caplog.at_level(logging.INFO, logger="clinica.request"):
-        assert client.get("/api/health/").status_code == 200
-    assert not [rec for rec in caplog.records if rec.name == "clinica.request"]
+        resposta = client.get("/api/health/")
+    [record] = [rec for rec in caplog.records if rec.name == "clinica.request"]
+    assert resposta.status_code == 200
+    assert record.healthcheck and record.status == 200
+    assert record.db_queries >= 1 and record.duration_ms >= record.db_ms >= 0
+    assert resposta["X-Request-ID"] == record.request_id
+    assert f'desc="{record.db_queries} queries"' in resposta["Server-Timing"]
+
+
+def test_health_check_indisponivel_fica_medido_no_log(client, caplog):
+    with caplog.at_level(logging.INFO, logger="clinica.request"):
+        with patch("core.views.connection.cursor", side_effect=OperationalError("db down")):
+            resposta = client.get("/api/health/")
+    [record] = [rec for rec in caplog.records if rec.name == "clinica.request"]
+    assert resposta.status_code == 503
+    assert record.healthcheck and record.status == 503
+    assert record.db_queries == 0 and record.duration_ms >= record.db_ms >= 0
+    assert f'desc="{record.db_queries} queries"' in resposta["Server-Timing"]
 
 
 def _record():
